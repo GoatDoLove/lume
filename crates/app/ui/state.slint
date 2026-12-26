@@ -1,0 +1,137 @@
+export struct Cfg {
+    advanced: bool,
+    lang: int, // 0 automático, 1 en, 2 pt
+    target: int,
+    quality: int,
+    // Índices nas listas `heights` e `rates`; o texto é o valor exato.
+    height: int,
+    height-exact: string,
+    fps: int,
+    fps-exact: string,
+    codec: int, // 0 automático, 1 H.264, 2 HEVC, 3 AV1
+    software: bool,
+    bitrate: string, // kbps, vazio = automático
+    rate: int, // 0 variável, 1 constante, 2 qualidade fixa
+    quality-level: float,
+    effort: int,
+    profile: int,
+    keyframe: int,
+    timing: int,
+    priority: int,
+    backend: int,
+    cursor: bool,
+    desktop: int, // 0 desligado, 1 tudo, 2 só o jogo
+    desktop-volume: float,
+    mic: bool,
+    mic-device: int,
+    mic-volume: float,
+    mic-gate: int,
+    audio-rate: int,
+    separate: bool,
+    replay: bool,
+    replay-len: int, // índice em `lengths`
+    replay-mb: string,
+    name-template: string,
+    game-folders: bool,
+    split: int,
+    max-gb: string, // vazio = sem limite
+    min-free: string,
+    countdown: int,
+    accent: int,
+    auto-record: bool,
+    sounds: bool,
+    autostart: bool,
+    folder: string,
+    hotkey-record: string,
+    hotkey-pause: string,
+    hotkey-replay: string,
+    hotkey-mic: string,
+}
+
+export struct Clip {
+    name: string,
+    detail: string,
+    replay: bool,
+}
+
+// Um formato medido no teste do PC.
+export struct TrialRow {
+    name: string,
+    detail: string,
+    good: bool,
+}
+
+export enum Phase { idle, counting, starting, recording, paused, saving }
+
+export global App {
+    in-out property <Cfg> cfg;
+    in property <Phase> phase;
+    // Sessão de replay ativa agora (há um jogo sendo observado).
+    in property <bool> watching;
+    in property <string> clock: "00:00";
+    in property <string> size-now;
+    in property <string> subject;
+    in property <string> engine;
+    in property <int> count;
+    // Consumo do próprio gravador, medido por ele.
+    in property <string> use-cpu;
+    in property <string> use-memory;
+    in property <string> use-rate;
+    in property <string> use-fps;
+    in property <bool> mic-muted;
+    in property <string> name-sample;
+    in property <[string]> heights;
+    in property <[string]> rates;
+    in property <[string]> lengths;
+    in property <[string]> profiles;
+    in-out property <int> profile: -1;
+    in property <[TrialRow]> trials;
+    in property <bool> testing;
+    // Formato recomendado pelo teste; vazio enquanto não há.
+    in property <string> advice;
+    in property <string> estimate;
+    in property <string> replay-ready;
+    in property <float> desktop-level;
+    in property <float> mic-level;
+    in property <int> dropped;
+    in property <[string]> targets;
+    in property <[string]> mics;
+    in property <[string]> encoders;
+    in property <[Clip]> clips;
+    in property <string> disk;
+    // Mensagem do rodapé: código traduzido em `Notice`, detalhe técnico ao lado.
+    in-out property <string> notice;
+    in-out property <string> notice-detail;
+    in-out property <bool> notice-bad;
+    in-out property <int> capturing-key: 0;
+
+    // Rótulos que o Rust coloca na frente das listas.
+    out property <string> t-front: @tr("The game in front");
+    out property <string> t-screen: @tr("Screen");
+    out property <string> t-same: @tr("Same as the game");
+    out property <string> t-default: @tr("Windows default");
+    out property <string> t-gpu: @tr("graphics card");
+    out property <string> t-cpu: @tr("processor");
+    out property <string> t-missing: @tr("not available now");
+
+    callback edited();
+    callback dismissed();
+    callback toggle-mic();
+    callback run-trial();
+    callback take-advice();
+    callback use-profile(int);
+    callback save-profile(string);
+    callback delete-profile(int);
+    callback clear-key(int);
+    callback toggle-record();
+    callback toggle-pause();
+    callback save-replay();
+    callback refresh();
+    callback choose-folder();
+    callback open-folder();
+    callback open-clip(int);
+    callback show-clip(int);
+    callback trash-clip(int);
+    callback capture-changed();
+    callback key-chosen(string, bool, bool, bool) -> bool;
+}

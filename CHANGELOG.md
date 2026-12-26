@@ -1,0 +1,35 @@
+# Mudanças
+
+## 0.1.0 (não publicada)
+
+Primeira versão, para Windows e Android.
+
+### Windows
+
+- Grava jogo, janela ou tela com o encoder da placa de vídeo pelo Media Foundation; CPU como último recurso.
+- H.264, HEVC e AV1; qualquer altura de 240 a 4320 e qualquer taxa de 10 a 240 fps.
+- Taxa variável, constante ou qualidade fixa; esforço, perfil, quadro-chave, ritmo dos quadros e prioridade ajustáveis.
+- Teste do PC, que mede cada formato e recomenda um.
+- Porta de ruído, qualidade do áudio e atalho para silenciar o microfone.
+- Dividir em partes, modelo de nome, pasta por jogo, limite de espaço, contagem regressiva, perfis, cor de destaque.
+- Painel ao vivo com CPU, memória e taxa do próprio gravador.
+- Som do PC ou só do jogo, microfone, faixas separadas.
+- Replay instantâneo de 15 s a 20 min na memória.
+- Pausar no mesmo arquivo; parar e salvar quando o disco está acabando.
+- MP4 que continua legível se o gravador cair.
+- Atalhos globais, gravação automática, avisos sonoros, bandeja, biblioteca.
+- Codificando na CPU: CABAC ligado, quadros repetidos não são codificados, leitura da placa sem espera e memória reaproveitada.
+- Parado e sem replay nem gravação automática, o app não tem nenhum temporizador ligado.
+- Português e inglês; modo simples e avançado.
+- Instalador por usuário e versão portátil, sem assinatura digital.
+- Pausado e sem replay, a captura para e a placa de vídeo descansa.
+- Encoder da placa que falha no primeiro quadro dá lugar ao do processador, com aviso.
+- Sem redução de tamanho, a passada de GPU lê um ponto por pixel em vez de quatro.
+
+### Android
+- Grava a tela com o som do jogo e o microfone; pausar, parar e salvar pela notificação.
+- Replay de 15 a 60 s, com ou sem gravação junto.
+- Bloco das configurações rápidas; biblioteca com player, compartilhar e excluir.
+- H.264, HEVC e AV1 pelo encoder do aparelho; 30 ou 60 quadros por segundo.
+- Vídeo interrompido é recuperado ao abrir o app.
+- Sem a permissão de internet.

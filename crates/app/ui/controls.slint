@@ -1,0 +1,304 @@
+import "fonts/Outfit.ttf";
+
+// Paleta da marca (brand/README.md). Todo texto usa combinações com contraste >= 4,5.
+export global Theme {
+    // Cor de destaque escolhida pelo usuário.
+    in property <int> choice;
+    out property <[color]> accents: [#B49CFF, #FF8FB8, #5CD6F0, #5CE0B8, #FFC46B];
+    out property <color> night: #0F0B18;
+    out property <color> panel: #171122;
+    out property <color> raised: #241B36;
+    out property <color> line: #3B2F56;
+    out property <color> ink: #F6F2FF;
+    out property <color> soft: #B9AFD0;
+    out property <color> accent: root.accents[clamp(root.choice, 0, 4)];
+    out property <color> live: #FF5470;
+    out property <color> warm: #FFC46B;
+}
+
+// Base de tudo que se clica: teclado, foco visível e leitor de tela em um lugar só.
+export component Press inherits Rectangle {
+    in property <bool> enabled: true;
+    in property <string> label;
+    in property <length> ring: 10px;
+    out property <bool> hover: touch.has-hover && root.enabled;
+    out property <bool> focused: scope.has-focus;
+    callback clicked();
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-enabled: root.enabled;
+    accessible-action-default => { if root.enabled { root.clicked(); } }
+    scope := FocusScope {
+        enabled: root.enabled;
+        key-pressed(e) => {
+            if e.text == Key.Return || e.text == " " { root.clicked(); return accept; }
+            reject
+        }
+        touch := TouchArea {
+            enabled: root.enabled;
+            mouse-cursor: pointer;
+            clicked => { root.clicked(); }
+        }
+    }
+    @children
+    if scope.has-focus: Rectangle {
+        x: -3px; y: -3px;
+        width: parent.width + 6px; height: parent.height + 6px;
+        border-radius: root.ring + 3px;
+        border-width: 2px;
+        border-color: Theme.accent;
+    }
+}
+
+export component Button inherits Press {
+    in property <string> text;
+    in property <bool> primary;
+    in property <bool> danger;
+    label: root.text;
+    height: 40px;
+    min-width: t.preferred-width + 32px;
+    border-radius: 10px;
+    background: root.primary ? Theme.accent : root.hover ? Theme.line : Theme.raised;
+    opacity: root.enabled ? 1 : 0.45;
+    t := Text {
+        text: root.text;
+        color: root.primary ? Theme.night : root.danger ? Theme.warm : Theme.ink;
+        font-size: 15px;
+        font-weight: root.primary ? 700 : 500;
+    }
+}
+
+export component Toggle inherits Press {
+    in property <bool> on;
+    accessible-role: switch;
+    accessible-checkable: true;
+    accessible-checked: root.on;
+    width: 46px;
+    height: 26px;
+    ring: 13px;
+    border-radius: 13px;
+    background: root.on ? Theme.accent : Theme.line;
+    animate background { duration: 120ms; }
+    Rectangle {
+        x: root.on ? 23px : 3px;
+        animate x { duration: 120ms; easing: ease-out; }
+        width: 20px; height: 20px;
+        border-radius: 10px;
+        background: Theme.ink;
+    }
+}
+
+export component Segmented inherits Rectangle {
+    in property <[string]> options;
+    in property <int> current;
+    in property <string> label;
+    callback picked(int);
+    height: 40px;
+    border-radius: 10px;
+    background: Theme.night;
+    accessible-role: groupbox;
+    accessible-label: root.label;
+    HorizontalLayout {
+        padding: 4px;
+        spacing: 4px;
+        for o[i] in root.options: Press {
+            label: o;
+            accessible-role: radio-button;
+            accessible-checkable: true;
+            accessible-checked: i == root.current;
+            ring: 7px;
+            border-radius: 7px;
+            horizontal-stretch: 1;
+            min-width: t.preferred-width + 16px;
+            background: i == root.current ? Theme.line : self.hover ? Theme.raised : transparent;
+            clicked => { root.picked(i); }
+            t := Text {
+                text: o;
+                color: i == root.current ? Theme.ink : Theme.soft;
+                font-size: 14px;
+                font-weight: i == root.current ? 600 : 400;
+            }
+        }
+    }
+}
+
+export component Pick inherits Press {
+    in property <[string]> options;
+    in property <int> current;
+    in property <string> name;
+    callback picked(int);
+    // Quem usa a lista escuta isto: um `clicked` na instância substituiria o que a abre.
+    callback opened();
+    label: root.name + ": " + root.text;
+    accessible-role: combobox;
+    property <string> text: root.current >= 0 && root.current < root.options.length ? root.options[root.current] : "";
+    height: 40px;
+    border-radius: 10px;
+    background: root.hover ? Theme.raised : Theme.night;
+    clicked => { popup.show(); root.opened(); }
+    HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 12px;
+        spacing: 8px;
+        Text { text: root.text; color: Theme.ink; font-size: 14px; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; min-width: 0; }
+        VerticalLayout {
+            alignment: center;
+            Path { width: 11px; height: 7px; stroke: Theme.soft; stroke-width: 2px; viewbox-width: 11; viewbox-height: 7; commands: "M1 1 L5.5 5.5 L10 1"; }
+        }
+    }
+    popup := PopupWindow {
+        y: root.height + 4px;
+        width: root.width;
+        height: min(root.options.length, 7) * 36px + 8px;
+        Rectangle {
+            background: Theme.raised;
+            border-radius: 10px;
+            border-width: 1px;
+            border-color: Theme.line;
+            clip: true;
+            flick := Flickable {
+                x: 4px; y: 4px;
+                width: parent.width - 8px; height: parent.height - 8px;
+                content-height: root.options.length * 36px;
+                for o[i] in root.options: Press {
+                    label: o;
+                    y: i * 36px;
+                    height: 36px;
+                    ring: 6px;
+                    border-radius: 6px;
+                    background: self.hover ? Theme.line : transparent;
+                    clicked => { root.picked(i); popup.close(); }
+                    Text { x: 10px; width: parent.width - 20px; text: o; color: i == root.current ? Theme.warm : Theme.ink; font-size: 14px; overflow: elide; vertical-alignment: center; }
+                }
+            }
+        }
+    }
+}
+
+export component Slide inherits Rectangle {
+    in property <float> value;
+    in property <float> low: 0;
+    in property <float> high: 2;
+    in property <float> step: 0.05;
+    // Valor em que o botão encosta: o que quase todo mundo quer.
+    in property <float> snap: 1;
+    in property <string> shown;
+    in property <string> label;
+    callback changed(float);
+    height: 26px;
+    min-width: 120px;
+    accessible-role: slider;
+    accessible-label: root.label;
+    accessible-value: root.shown;
+    accessible-value-minimum: root.low;
+    accessible-value-maximum: root.high;
+    accessible-value-step: root.step;
+    accessible-action-increment => { root.put(root.value + root.step); }
+    accessible-action-decrement => { root.put(root.value - root.step); }
+    property <length> span: root.width - 18px - 48px;
+    property <float> at: (root.value - root.low) / (root.high - root.low);
+    function put(v: float) { root.changed(clamp(v, root.low, root.high)); }
+    FocusScope {
+        key-pressed(e) => {
+            if e.text == Key.RightArrow { root.put(root.value + root.step); return accept; }
+            if e.text == Key.LeftArrow { root.put(root.value - root.step); return accept; }
+            reject
+        }
+        if self.has-focus: Rectangle { border-width: 2px; border-color: Theme.accent; border-radius: 6px; }
+    }
+    Rectangle { x: 9px; width: root.span; height: 4px; border-radius: 2px; background: Theme.line; }
+    Rectangle { x: 9px; width: root.span * root.at; height: 4px; border-radius: 2px; background: Theme.accent; }
+    Rectangle { x: root.span * root.at; width: 18px; height: 18px; border-radius: 9px; background: Theme.ink; }
+    TouchArea {
+        width: root.span + 18px;
+        x: 0;
+        mouse-cursor: pointer;
+        function drag() {
+            root.put(root.low + (root.high - root.low) * (abs((self.mouse-x - 9px) / root.span - (root.snap - root.low) / (root.high - root.low)) < 0.025
+                ? (root.snap - root.low) / (root.high - root.low) : clamp((self.mouse-x - 9px) / root.span, 0, 1)));
+        }
+        moved => { if self.pressed { self.drag(); } }
+        pointer-event(e) => { if e.kind == PointerEventKind.down { self.drag(); } }
+    }
+    Text { x: parent.width - self.width; width: 44px; horizontal-alignment: right; text: root.shown; color: Theme.soft; font-size: 13px; }
+}
+
+// Texto que só vale ao apertar Enter ou sair do campo: um "1080" pela metade seria "10".
+export component Field inherits Rectangle {
+    in property <string> value;
+    in property <string> label;
+    in property <string> placeholder;
+    in property <string> suffix;
+    in property <bool> number;
+    // Só Enter (ou um botão ao lado) confirma; sair do campo não.
+    in property <bool> explicit;
+    out property <string> typed: input.text;
+    callback done(string);
+    height: 40px;
+    border-radius: 10px;
+    background: Theme.night;
+    border-width: input.has-focus ? 2px : 0px;
+    border-color: Theme.accent;
+    changed value => { input.text = root.value; }
+    init => { input.text = root.value; }
+    public function commit() {
+        if input.text != root.value {
+            root.done(input.text);
+            input.text = root.value;
+        }
+    }
+    HorizontalLayout {
+        padding-left: 14px; padding-right: 14px; spacing: 8px;
+        input := TextInput {
+            horizontal-stretch: 1;
+            color: Theme.ink;
+            selection-background-color: Theme.accent;
+            selection-foreground-color: Theme.night;
+            font-size: 14px;
+            vertical-alignment: center;
+            single-line: true;
+            input-type: root.number ? InputType.number : InputType.text;
+            accessible-label: root.label;
+            accepted => { root.commit(); }
+            changed has-focus => { if !self.has-focus && !root.explicit { root.commit(); } }
+        }
+        if root.suffix != "": Text { text: root.suffix; color: Theme.soft; font-size: 13px; vertical-alignment: center; }
+    }
+    if input.text == "" && root.placeholder != "": Text { x: 14px; text: root.placeholder; color: Theme.soft; font-size: 14px; }
+}
+
+export component Meter inherits Rectangle {
+    in property <float> level;
+    height: 4px;
+    border-radius: 2px;
+    background: Theme.line;
+    Rectangle { x: 0; width: parent.width * clamp(root.level, 0, 1); border-radius: 2px; background: root.level > 0.95 ? Theme.live : Theme.accent; }
+}
+
+// Linha de ajuste: nome e explicação à esquerda, controle à direita.
+export component Row inherits HorizontalLayout {
+    in property <string> title;
+    in property <string> hint;
+    in property <length> control: 270px;
+    spacing: 20px;
+    VerticalLayout {
+        alignment: center;
+        spacing: 2px;
+        horizontal-stretch: 1;
+        Text { text: root.title; color: Theme.ink; font-size: 15px; wrap: word-wrap; }
+        if root.hint != "": Text { text: root.hint; color: Theme.soft; font-size: 13px; wrap: word-wrap; }
+    }
+    VerticalLayout {
+        width: root.control;
+        alignment: center;
+        @children
+    }
+}
+
+// Ligar e desligar: a linha inteira explica, a chave decide.
+export component Switch inherits Row {
+    in property <bool> on;
+    callback clicked();
+    control: 46px;
+    Toggle { label: root.title; on: root.on; clicked => { root.clicked(); } }
+}

@@ -1,0 +1,32 @@
+name: Problema no Windows
+description: O Lume falhou, gravou errado ou pesou no jogo.
+labels: [problema, windows]
+body:
+  - type: markdown
+    attributes:
+      value: Este relato é público. Não coloque senha, e-mail, telefone nem nada pessoal, e confira a foto antes de enviar.
+  - type: textarea
+    id: houve
+    attributes:
+      label: O que aconteceu?
+      description: O que você fez, o que esperava e o que o Lume mostrou. Copie a frase do aviso, se apareceu uma.
+    validations: { required: true }
+  - type: input
+    id: jogo
+    attributes: { label: Jogo ou programa, placeholder: "Por exemplo: Minecraft, em tela cheia" }
+  - type: input
+    id: placa
+    attributes:
+      label: Placa de vídeo e processador
+      description: No Lume, em Ajustes → Este PC.
+    validations: { required: true }
+  - type: dropdown
+    id: windows
+    attributes: { label: Windows, options: [Windows 11, Windows 10] }
+    validations: { required: true }
+  - type: input
+    id: versao
+    attributes: { label: Versão do Lume, placeholder: "0.1.0" }
+  - type: textarea
+    id: fotos
+    attributes: { label: Foto da tela, description: "Arraste a imagem para cá. A tela Ajustes → Este PC, depois do teste, ajuda muito." }

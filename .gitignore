@@ -1,0 +1,7 @@
+/target
+/app/src-tauri/gen
+node_modules
+*.mp4
+*.part
+/installer/LICENCAS.txt
+/installer/*.exe

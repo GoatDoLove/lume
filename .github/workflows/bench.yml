@@ -1,0 +1,20 @@
+# Compara ajustes do encoder por CPU. Só roda quando pedido, em Actions.
+name: Bench
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: Swatinem/rust-cache@v2
+      - shell: bash
+        run: |
+          curl -sSLo f.zip https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip
+          7z e f.zip -off "*/bin/ffmpeg.exe" "*/bin/ffprobe.exe" -r > /dev/null
+          cygpath -w "$PWD/ff" >> $GITHUB_PATH
+      - run: cargo test --release -p lume-rec bench -- --ignored --nocapture
+      - run: cargo run --release -p lume-rec -- trial

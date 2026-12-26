@@ -1,0 +1,46 @@
+# Uma tag v0.1.0 compila, testa e publica as duas versões. Se algum teste falhar, nada é publicado.
+name: Publicar
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  windows:
+    uses: ./.github/workflows/windows.yml
+  android:
+    uses: ./.github/workflows/android.yml
+    with:
+      publicar: true
+    secrets:
+      CHAVE_ANDROID: ${{ secrets.CHAVE_ANDROID }}
+      CHAVE_ANDROID_SENHA: ${{ secrets.CHAVE_ANDROID_SENHA }}
+  publica:
+    needs: [windows, android]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          name: lume-windows
+          path: baixados
+      - uses: actions/download-artifact@v5
+        with:
+          name: lume-android
+          path: baixados
+      # Nomes sem a versão: o link "latest" do site vale para sempre.
+      - run: |
+          V=${TAG#v}
+          mkdir pronto
+          mv "baixados/Lume-$V-instalador.exe" pronto/Lume-instalador.exe
+          mv "baixados/Lume-$V-portatil.zip" pronto/Lume-portatil.zip
+          mv "baixados/Lume-$V.apk" pronto/Lume.apk
+          (cd pronto && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          awk -v v="## $V" 'index($0, v) == 1 {on = 1; next} /^## / {on = 0} on' CHANGELOG.md > notas.md
+          gh release create "$TAG" pronto/* --title "Lume $V" --notes-file notas.md

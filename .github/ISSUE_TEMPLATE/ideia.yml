@@ -1,0 +1,11 @@
+name: Ideia
+description: Algo que faria diferença para você.
+labels: [ideia]
+body:
+  - type: textarea
+    id: ideia
+    attributes: { label: "Qual é a ideia?", description: "Conte também a situação em que ela ajudaria." }
+    validations: { required: true }
+  - type: dropdown
+    id: onde
+    attributes: { label: Onde, options: [Windows, Android, Os dois, Site] }

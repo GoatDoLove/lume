@@ -1,0 +1,24 @@
+[workspace]
+resolver = "2"
+members = ["crates/core", "crates/rec", "crates/app"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "GPL-3.0-only"
+
+[workspace.dependencies]
+lume-core = { path = "crates/core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+# LTO completo levava mais de 10 minutos e o trabalho pesado é da GPU, não deste código.
+lto = "thin"
+panic = "abort"
+strip = true
+
+# Os testes de duas horas de áudio ficam lentos demais sem otimização nenhuma.
+[profile.dev]
+opt-level = 1

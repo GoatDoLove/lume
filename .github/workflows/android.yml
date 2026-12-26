@@ -1,0 +1,189 @@
+name: Android
+on:
+  push:
+    branches: [main]
+    paths: ["android/**", ".github/workflows/android.yml"]
+  pull_request:
+    paths: ["android/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+    inputs:
+      cenarios:
+        description: "Só estes cenários do E2E, separados por vírgula (vazio = todos)"
+        default: ""
+  workflow_call:
+    inputs:
+      publicar:
+        description: "Assina com a chave de publicação e falha sem ela"
+        type: boolean
+        default: false
+    secrets:
+      CHAVE_ANDROID: { required: false }
+      CHAVE_ANDROID_SENHA: { required: false }
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    outputs:
+      pronto: ${{ steps.pacote.outcome }}
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v7
+      # O Robolectric precisa do Java 21 para simular o Android 16.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/cache/restore@v6
+        id: gradle
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            ~/.m2/repository/org/robolectric
+          key: gradle-android-${{ hashFiles('android/**/*.kts', 'android/gradle/**') }}
+          restore-keys: gradle-android-
+      - name: Chave de publicação
+        if: ${{ inputs.publicar }}
+        env:
+          CHAVE: ${{ secrets.CHAVE_ANDROID }}
+          SENHA: ${{ secrets.CHAVE_ANDROID_SENHA }}
+        run: |
+          [ -n "$CHAVE" ] && [ -n "$SENHA" ] || { echo "::error::faltam os segredos CHAVE_ANDROID e CHAVE_ANDROID_SENHA"; exit 1; }
+          base64 -d <<< "$CHAVE" > "$RUNNER_TEMP/lume.p12"
+          echo "LUME_CHAVE=$RUNNER_TEMP/lume.p12" >> "$GITHUB_ENV"
+          echo "LUME_CHAVE_SENHA=$SENHA" >> "$GITHUB_ENV"
+      - name: Compila o APK de verdade (minificado) e o jogo de teste
+        run: ./gradlew --console=plain :app:assembleRelease :probe:assembleDebug
+      - name: Confere o APK final e prepara o download
+        id: pacote
+        run: python3 e2e/apk.py app/build/outputs/apk/release/app-release.apk dist
+      - uses: actions/upload-artifact@v7
+        with:
+          name: lume-android
+          path: android/dist
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v7
+        with:
+          name: jogo-de-teste
+          path: android/probe/build/outputs/apk/debug/probe-debug.apk
+          if-no-files-found: error
+          retention-days: 1
+      - run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends ffmpeg
+      # Daqui em diante cada bateria roda mesmo que a anterior falhe, para ver tudo de uma vez.
+      - name: Testes de unidade
+        if: ${{ !cancelled() && steps.pacote.outcome == 'success' }}
+        run: ./gradlew --console=plain --continue :core:test :app:testDebugUnitTest
+      - name: Lint
+        if: ${{ !cancelled() && steps.pacote.outcome == 'success' }}
+        run: ./gradlew --console=plain :app:lintDebug
+      - name: Testes do próprio analisador de vídeo
+        if: ${{ !cancelled() }}
+        run: python3 -m unittest discover -s e2e
+      # Guarda também quando um teste falha: compilar de novo do zero é o que mais gasta minutos.
+      - uses: actions/cache/save@v6
+        if: ${{ !cancelled() && steps.pacote.outcome == 'success' && steps.gradle.outputs.cache-hit != 'true' }}
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            ~/.m2/repository/org/robolectric
+          key: ${{ steps.gradle.outputs.cache-primary-key }}
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: telas-android
+          path: android/app/build/telas/*.png
+          if-no-files-found: ignore
+          retention-days: 7
+      - uses: actions/upload-artifact@v7
+        if: ${{ failure() }}
+        with:
+          name: relatorios-android
+          path: |
+            android/*/build/reports
+            !android/*/build/reports/configuration-cache
+          if-no-files-found: ignore
+          retention-days: 7
+
+  emulador:
+    needs: apk
+    if: ${{ !cancelled() && needs.apk.outputs.pronto == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        # O mais antigo e o mais novo; o 30 e o 34 passaram em 22/12/2026. Junte-os ao mexer em captura ou som.
+        api: [29, 36]
+    env:
+      # Imagem pura do AOSP: sem os serviços do Google disputando o processador com o gravador.
+      EMULATOR_TARGET: default
+      EMULATOR_LOG: ${{ github.workspace }}/saida/emulador.log
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: android/e2e
+      - uses: actions/download-artifact@v8
+        with:
+          name: lume-android
+          path: apks
+      - uses: actions/download-artifact@v8
+        with:
+          name: jogo-de-teste
+          path: apks
+      - name: Libera o KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          mkdir -p saida
+      # libpulse0: o emulador não abre sem ela, nem mudo.
+      # O espelho às vezes trava: melhor tentar de novo que esperar o prazo do job.
+      - run: |
+          for i in 1 2 3; do
+            sudo timeout -k 5 150 sh -c 'apt-get update -q && apt-get install -yq --no-install-recommends ffmpeg libpulse0' && exit 0
+          done
+          exit 1
+      - name: Emulador e imagem
+        timeout-minutes: 10
+        run: android/e2e/emulator.sh install ${{ matrix.api }}
+      - uses: actions/cache/restore@v6
+        id: avd
+        with:
+          path: ~/.android/avd
+          key: avd-${{ matrix.api }}-${{ env.EMULATOR_TARGET }}-${{ hashFiles('android/e2e/emulator.sh') }}
+      - name: Primeiro boot, guardado para as próximas vezes
+        if: ${{ steps.avd.outputs.cache-hit != 'true' }}
+        timeout-minutes: 12
+        run: android/e2e/emulator.sh prepare ${{ matrix.api }}
+      - uses: actions/cache/save@v6
+        if: ${{ steps.avd.outputs.cache-hit != 'true' }}
+        with:
+          path: ~/.android/avd
+          key: ${{ steps.avd.outputs.cache-primary-key }}
+      - name: Liga o emulador
+        timeout-minutes: 15
+        run: android/e2e/emulator.sh start ${{ matrix.api }}
+      - name: Usa o app como uma pessoa e confere os vídeos
+        timeout-minutes: 25
+        env:
+          CENARIOS: ${{ inputs.cenarios }}
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          python3 -u android/e2e/e2e.py --app apks/Lume-*.apk --probe apks/probe-debug.apk --saida saida --so "$CENARIOS"
+      - uses: actions/upload-artifact@v7
+        if: ${{ always() }}
+        with:
+          name: e2e-android-${{ matrix.api }}
+          path: saida
+          if-no-files-found: warn
+          retention-days: 7

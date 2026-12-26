@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Lume: gravador de jogos para Windows e Android</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Grave seus jogos e salve a jogada que acabou de acontecer. Grátis, de código aberto, sem conta, sem anúncio e sem acesso à internet.">
+<meta name="theme-color" content="#0F0B18">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Lume, gravador de jogos">
+<meta property="og:description" content="Para Windows e Android. Grátis, de código aberto, sem conta e sem anúncio.">
+<meta property="og:url" content="https://goatdolove.github.io/lume/">
+<meta property="og:image" content="https://goatdolove.github.io/lume/img/cartao.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://goatdolove.github.io/lume/">
+<link rel="icon" href="img/icone.svg" type="image/svg+xml">
+<link rel="preload" href="fontes/outfit.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+
+<header class="topo">
+  <a class="marca" href="#conteudo" aria-label="Lume, início">
+    <svg viewBox="7 4 342 328" aria-hidden="true"><rect x="7" y="148" width="46" height="96" rx="23"/><rect x="81" y="76" width="46" height="208" rx="23"/><rect class="acesa" x="155" y="4" width="46" height="328" rx="23"/><rect x="229" y="108" width="46" height="192" rx="23"/><rect x="303" y="174" width="46" height="78" rx="23"/></svg>
+    <span>lume</span>
+  </a>
+  <nav aria-label="Seções">
+    <a href="#leveza">Leveza</a>
+    <a href="#computador">Computador</a>
+    <a href="#celular">Celular</a>
+    <a href="#codigo">Código</a>
+    <a href="#apoiar">Apoiar</a>
+    <a class="botao" href="#baixar">Baixar</a>
+  </nav>
+</header>
+
+<main id="conteudo">
+
+<section class="abertura">
+  <h1>Grave o jogo e salve a jogada que acabou de acontecer.</h1>
+  <div class="ao-lado">
+    <p>O Lume é um gravador para Windows e Android, grátis e de código aberto. Não pede conta, não mostra anúncio e não acessa a internet.</p>
+    <p class="botoes">
+      <a class="botao cheio" href="#baixar-windows" data-sistema="windows">Baixar para Windows</a>
+      <a class="botao" href="#baixar-android" data-sistema="android">Baixar para Android</a>
+    </p>
+  </div>
+</section>
+
+<section class="fita" aria-label="Demonstração do replay">
+  <canvas id="fita" aria-hidden="true"></canvas>
+  <div class="regua"><span>30 s atrás</span><span>agora</span></div>
+  <div class="salvar">
+    <p>Com o replay ligado, os últimos segundos do jogo ficam guardados na memória. Você joga e só decide salvar <em>depois</em> da jogada.</p>
+    <button class="botao cheio" id="salvar" type="button">Salvar os últimos 30 s</button>
+    <output id="salvos" for="salvar"></output>
+  </div>
+</section>
+
+<section class="leveza" id="leveza">
+  <div class="cabeca">
+    <h2>Seu PC nem percebe que ele está aberto</h2>
+    <p>Cada barra abaixo vale 5 MB, e todas juntas são a memória de um PC de 8 GB. As acesas são o Lume.</p>
+  </div>
+  <div class="memoria" id="memoria" role="img" aria-label="De 1.638 barras de 5 MB, o Lume acende uma enquanto espera e 16 enquanto grava."><i></i></div>
+  <div class="medida">
+    <div class="opcoes" role="group" aria-label="Situação">
+      <button type="button" aria-pressed="true" data-barras="1">Esperando</button>
+      <button type="button" aria-pressed="false" data-barras="16">Gravando</button>
+    </div>
+    <p id="medida" aria-live="polite"><b>Até 5 MB de memória e 0% do processador.</b> Fechado perto do relógio, ele não faz nada até você apertar o atalho.</p>
+  </div>
+  <ul class="motivos">
+    <li><h3>A placa de vídeo grava</h3><p>Ela tem um circuito só para codificar vídeo. O Lume manda a imagem direto para lá, sem passar pelo processador que o jogo está usando.</p></li>
+    <li><h3>A janela não disputa com o jogo</h3><p>A interface do Lume não usa a placa de vídeo. E, com a gravação pausada, a captura também para.</p></li>
+    <li><h3>Você confere ao vivo</h3><p>No modo avançado, a tela mostra quanta memória e quanto processador o próprio Lume está gastando enquanto grava.</p></li>
+  </ul>
+  <p class="menor">Medido nos nossos testes automáticos: Windows Server 2025, 2 núcleos, sem placa de vídeo, gravando 1024×768 a 30 quadros. O replay soma o que ele guarda, perto de 40 MB para 30 segundos. <a href="https://github.com/goatdolove/lume/blob/main/docs/PERFORMANCE.md">Como medimos</a></p>
+</section>
+
+<section class="computador" id="computador">
+  <div class="cabeca">
+    <h2>No computador, são três atalhos</h2>
+    <p>Quando a placa de vídeo tem codificador, é ela que trabalha. Jogo e microfone saem também em faixas separadas, para você acertar o volume de cada um na edição.</p>
+  </div>
+  <dl class="teclas">
+    <div><dt><kbd>Alt</kbd><kbd>F9</kbd></dt><dd>Grava. De novo, para e salva.</dd></div>
+    <div><dt><kbd>Alt</kbd><kbd>F10</kbd></dt><dd>Salva o replay, de 15 segundos a 20 minutos.</dd></div>
+    <div><dt><kbd>Alt</kbd><kbd>F8</kbd></dt><dd>Pausa e continua no mesmo arquivo.</dd></div>
+  </dl>
+  <div class="janela">
+    <div class="opcoes" role="group" aria-label="Telas do Lume">
+      <button type="button" aria-pressed="true" data-tela="gravando">Gravar</button>
+      <button type="button" aria-pressed="false" data-tela="gravacoes">Gravações</button>
+      <button type="button" aria-pressed="false" data-tela="codificador">Ajustes</button>
+    </div>
+    <div class="par" id="tela">
+      <img src="img/pc-gravando-lavanda.webp" width="2080" height="1190" alt="Janela do Lume no Windows durante uma gravação: relógio em 12:47, botões Parar, Pausar e Salvar últimos 30 segundos, e ajustes de qualidade, som, microfone e replay.">
+      <img src="img/pc-gravando-turquesa.webp" width="2080" height="1190" alt="" aria-hidden="true">
+    </div>
+  </div>
+</section>
+
+<section class="celular" id="celular">
+  <div class="texto">
+    <h2>No celular, sem sair do jogo</h2>
+    <p>Comece pelo bloco das configurações rápidas. Pausar, parar e salvar o replay ficam na notificação.</p>
+    <p>Grava o som do jogo, o seu microfone ou os dois juntos, e os vídeos aparecem direto na galeria.</p>
+    <p class="menor">O Android não deixa apps gravarem a voz dos outros no chat, e alguns jogos bloqueiam o próprio som. Quando algo impede o som, o Lume avisa.</p>
+  </div>
+  <div class="aparelhos">
+    <img src="img/cel-gravar-ocioso.webp" width="600" height="1300" alt="Lume no Android, pronto para gravar." loading="lazy">
+    <img src="img/cel-gravando.webp" width="600" height="1300" alt="Lume no Android gravando, com os botões Parar, Pausar e Salvar últimos 30 segundos." loading="lazy">
+    <img src="img/cel-gravacoes.webp" width="600" height="1300" alt="Lista de gravações no Android." loading="lazy">
+  </div>
+</section>
+
+<section class="ficha">
+  <h2>O que cada versão faz</h2>
+  <table>
+    <thead><tr><td></td><th scope="col">Windows</th><th scope="col">Android</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Precisa de</th><td>Windows 10 22H2 ou 11, 64 bits</td><td>Android 10 ou mais novo</td></tr>
+      <tr><th scope="row">Imagem</th><td>A resolução do jogo, ou de 240p a 4320p</td><td>720p, 1080p ou a da tela</td></tr>
+      <tr><th scope="row">Quadros por segundo</th><td>De 10 a 240</td><td>30 ou 60</td></tr>
+      <tr><th scope="row">Replay</th><td>De 15 s a 20 min</td><td>De 15 a 60 s</td></tr>
+      <tr><th scope="row">Som</th><td>PC inteiro ou só o jogo, e microfone, em faixas separadas</td><td>Jogo e microfone, em uma faixa</td></tr>
+      <tr><th scope="row">Arquivo</th><td>MP4 em H.264, HEVC ou AV1</td><td>MP4 em H.264, HEVC ou AV1</td></tr>
+      <tr><th scope="row">Se fechar no meio</th><td>O que já foi gravado abre</td><td>O vídeo é recuperado ao abrir o app</td></tr>
+      <tr><th scope="row">Para baixar</th><td>6 MB</td><td>2,4 MB</td></tr>
+      <tr><th scope="row">Onde salva</th><td>Vídeos\Lume</td><td>Movies/Lume, na galeria</td></tr>
+    </tbody>
+  </table>
+  <p class="menor">Os formatos e tamanhos disponíveis dependem da sua placa de vídeo ou do seu celular.</p>
+</section>
+
+<section class="codigo" id="codigo">
+  <div class="texto">
+    <h2>Você não precisa acreditar na gente</h2>
+    <p>Um programa que vê a sua tela tem que poder ser conferido. O código das duas versões é público, com os testes e a explicação de como cada parte funciona.</p>
+    <p>No Android dá para ver em segundos: esta é a lista completa de permissões do app. A de internet não está nela, e sem ela o sistema bloqueia qualquer conexão.</p>
+    <p class="botoes">
+      <a class="botao cheio" href="https://github.com/goatdolove/lume">Ver o código no GitHub</a>
+    </p>
+  </div>
+  <figure>
+    <pre><code><b>$</b> aapt2 dump permissions Lume-0.1.0.apk
+
+FOREGROUND_SERVICE
+FOREGROUND_SERVICE_MEDIA_PROJECTION
+FOREGROUND_SERVICE_MICROPHONE
+RECORD_AUDIO
+POST_NOTIFICATIONS</code></pre>
+    <figcaption>Gravar com o jogo aberto, usar o microfone e mostrar a notificação. Só isso.</figcaption>
+  </figure>
+</section>
+
+<section class="problemas" id="problemas">
+  <div class="cabeca">
+    <h2>Algo deu errado? Conte para a gente</h2>
+    <p>O Lume é novo, e cada PC e cada celular é diferente do nosso. Cada relato ajuda a corrigir a próxima versão.</p>
+  </div>
+  <ol>
+    <li><h3>Escolha onde aconteceu</h3><p>Abre um formulário curto no GitHub. Precisa de uma conta de lá, que é grátis.</p></li>
+    <li><h3>Diga o que houve</h3><p>O aviso que apareceu, o jogo e a sua placa de vídeo ou o modelo do celular. Se puder, junte uma foto da tela.</p></li>
+    <li><h3>Acompanhe a resposta</h3><p>O relato ganha um número e fica público. Você recebe um aviso quando alguém responder ou corrigir.</p></li>
+  </ol>
+  <p class="botoes">
+    <a class="botao cheio" href="https://github.com/goatdolove/lume/issues/new?template=windows.yml">Problema no Windows</a>
+    <a class="botao cheio" href="https://github.com/goatdolove/lume/issues/new?template=android.yml">Problema no Android</a>
+    <a class="botao" href="https://github.com/goatdolove/lume/issues/new?template=ideia.yml">Sugerir uma ideia</a>
+  </p>
+  <p class="menor">O Lume nunca envia nada sozinho. Como o relato é público, não coloque senha, e-mail nem telefone nele.</p>
+</section>
+
+<section class="baixar" id="baixar">
+  <h2>Baixar o Lume 0.1</h2>
+  <div class="versoes">
+    <article id="baixar-windows">
+      <h3>Windows</h3>
+      <p><a class="botao escuro" href="https://github.com/goatdolove/lume/releases/latest/download/Lume-instalador.exe">Instalador, 6,0 MB</a>
+      <a class="sublinhado" href="https://github.com/goatdolove/lume/releases/latest/download/Lume-portatil.zip">ou a versão portátil, 8,2 MB</a></p>
+      <ol>
+        <li>Abra o instalador. Ele não pede senha de administrador.</li>
+        <li>O Windows vai dizer que não conhece o programa, porque ele ainda não tem assinatura digital. Clique em <b>Mais informações</b> e em <b>Executar assim mesmo</b>.</li>
+        <li>Abra um jogo e aperte <b>Alt+F9</b>.</li>
+      </ol>
+    </article>
+    <article id="baixar-android">
+      <h3>Android</h3>
+      <p><a class="botao escuro" href="https://github.com/goatdolove/lume/releases/latest/download/Lume.apk">APK, 2,4 MB</a></p>
+      <ol>
+        <li>Baixe pelo celular e toque no arquivo. Se o Android pedir, ligue <b>Permitir desta fonte</b>.</li>
+        <li>O Android avisa que o app não veio da Play Store. É o aviso normal para qualquer APK.</li>
+        <li>Abra o Lume, toque em <b>Gravar</b> e escolha <b>tela inteira</b>.</li>
+      </ol>
+    </article>
+  </div>
+  <p>Quer conferir se o arquivo é o original? A soma SHA-256 de cada um está em <a href="https://github.com/goatdolove/lume/releases/latest/download/SHA256SUMS.txt">SHA256SUMS.txt</a>.</p>
+</section>
+
+<section class="apoiar" id="apoiar">
+  <div class="texto">
+    <h2>Ajude a manter o Lume e os próximos projetos</h2>
+    <p>O Lume é grátis e vai continuar sem anúncio. Se ele salvou uma jogada sua, uma doação de qualquer valor paga o que não sai de graça:</p>
+    <table>
+      <tr><th scope="row">Conta para publicar na Play Store</th><td>US$ 25, uma vez</td></tr>
+      <tr><th scope="row">Celulares e placas de vídeo usados, para testar</th><td>conforme o que entrar</td></tr>
+    </table>
+    <p class="menor">Doar não libera nada a mais: todo mundo usa o mesmo Lume.</p>
+  </div>
+  <div class="pix" id="pix"></div>
+</section>
+</main>
+
+<footer>
+  <p class="marca"><svg viewBox="7 4 342 328" aria-hidden="true"><rect x="7" y="148" width="46" height="96" rx="23"/><rect x="81" y="76" width="46" height="208" rx="23"/><rect class="acesa" x="155" y="4" width="46" height="328" rx="23"/><rect x="229" y="108" width="46" height="192" rx="23"/><rect x="303" y="174" width="46" height="78" rx="23"/></svg><span>lume</span></p>
+  <p class="elos"><a href="https://github.com/goatdolove/lume">Código</a><a href="#problemas">Relatar um problema</a><a href="https://github.com/goatdolove/lume/blob/main/CHANGELOG.md">Mudanças</a><a href="#apoiar">Apoiar</a></p>
+  <p>Código aberto sob a licença <a href="https://github.com/goatdolove/lume/blob/main/LICENSE">GPL-3.0</a>. Letra Outfit, sob a SIL Open Font License. O Lume usa <a href="https://slint.dev">Slint</a>.</p>
+  <p>Este site não usa cookies nem rastreadores. As telas mostram dados de exemplo.</p>
+</footer>
+<script src="site.js"></script>
+</body>
+</html>

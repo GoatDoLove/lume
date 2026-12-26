@@ -1,0 +1,9 @@
+.gradle
+.kotlin
+build
+*.iml
+.idea
+e2e-saida
+__pycache__
+local.properties
+e2e-saida

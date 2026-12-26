@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Lume</string>
+
+    <!-- Navegação -->
+    <string name="tab_record">Record</string>
+    <string name="tab_library">Recordings</string>
+    <string name="tab_settings">Settings</string>
+
+    <!-- Gravar -->
+    <string name="record_ready">Ready to record</string>
+    <string name="record_start">Record</string>
+    <string name="record_starting">Starting…</string>
+    <string name="record_recording">Recording</string>
+    <string name="record_paused">Paused</string>
+    <string name="record_saving">Saving…</string>
+    <string name="record_replay_on">Replay on</string>
+    <string name="record_stop">Stop</string>
+    <string name="record_stop_long">Stop recording</string>
+    <string name="record_pause">Pause</string>
+    <string name="record_resume">Resume</string>
+    <string name="record_replay_only">Replay only</string>
+    <string name="record_save_last">Save last %1$d s</string>
+    <string name="record_saving_replay">Saving replay…</string>
+    <string name="record_replay_held">Last %1$d s ready to save</string>
+    <string name="record_end">End session</string>
+    <string name="record_cancel">Cancel</string>
+    <string name="record_consent">Android asks for permission every time you start.</string>
+    <string name="record_consent_replay">Android asks for permission every time you start. With replay on, the session stays open after you stop, so you can record and save again without leaving the game.</string>
+    <string name="record_session_replay">Replay stays on after you stop. To turn off the capture, end the session.</string>
+    <string name="record_session_controls">You can control everything from the notification, without leaving the game.</string>
+    <string name="record_elapsed">Recorded time: %1$s</string>
+
+    <!-- Ajustes rápidos -->
+    <string name="quality">Quality</string>
+    <string name="quality_small">Small file</string>
+    <string name="quality_balanced">Balanced</string>
+    <string name="quality_best">Best</string>
+    <string name="size_per_minute">≈ %1$d MB/min</string>
+    <string name="game_audio">Game sound</string>
+    <string name="game_audio_hint">Android asks for the microphone permission for this too</string>
+    <string name="mic">Microphone</string>
+    <string name="mic_hint">Records your voice with the game</string>
+    <string name="replay">Instant replay</string>
+    <string name="replay_hint">Keeps the last moments in memory for you to save</string>
+    <string name="replay_length">Replay length</string>
+    <string name="seconds">%1$d s</string>
+
+    <!-- Avisos -->
+    <string name="notice_dismiss">Dismiss notice</string>
+    <string name="notice_allow">Allow</string>
+    <string name="notice_notifications_off">Notifications are off. Without them, you can only save the replay by opening Lume.</string>
+    <string name="notice_recording_saved">Recording saved</string>
+    <string name="notice_replay_saved">Replay saved</string>
+    <string name="notice_recovery_failed">An interrupted recording could not be recovered yet. Lume tries again each time it opens.</string>
+    <string name="notice_start_denied">Nothing was recorded: Android needs your permission to capture the screen.</string>
+    <string name="notice_start_no_encoder">This device has no video encoder that works for recording.</string>
+    <string name="notice_start_failed">Could not start recording. Try again.</string>
+    <string name="notice_stop_screen_locked">The screen was locked, so Lume ended the capture.</string>
+    <string name="notice_stop_by_system">Android or another app ended the capture.</string>
+    <string name="notice_stop_low_space">Storage is almost full, so recording stopped. Free up some space to record again.</string>
+    <string name="notice_stop_video_failed">The video encoder failed, so recording stopped.</string>
+    <string name="notice_stop_write_failed">Could not keep writing the file. The recording was stopped.</string>
+    <string name="notice_mic_silenced">Another app is using the microphone. Your voice is not being recorded now.</string>
+    <string name="notice_mic_unavailable">Could not open the microphone. Recording without your voice.</string>
+    <string name="notice_game_audio_silent">No game sound for a while. It may be quiet, or the game may block recording.</string>
+    <string name="notice_game_audio_unavailable">Could not capture the game sound. Recording without it.</string>
+    <string name="notice_audio_failed">Sound recording failed. The video continues without sound.</string>
+    <string name="notice_audio_permission">Without the microphone permission, Android does not let Lume record sound. Recording only the video.</string>
+    <string name="notice_video_reduced">This device does not support the chosen format. Recording the closest one.</string>
+    <string name="notice_video_reduced_to">This device does not support the chosen format. Recording in %1$s.</string>
+    <string name="notice_software_encoder">No hardware video encoder works here. The processor is doing the work, and the game may slow down.</string>
+    <string name="notice_replay_shortened">There is not enough free memory. The replay is shorter than you chose.</string>
+    <string name="notice_replay_shortened_to">There is not enough free memory. The replay keeps the last %1$d s.</string>
+    <string name="notice_replay_empty">There is nothing in the replay yet.</string>
+    <string name="notice_replay_failed">Could not save the replay.</string>
+    <string name="notice_empty_recording">Stopped before the first frame. Nothing was saved.</string>
+    <string name="notice_frames_lost">Storage could not keep up. Some frames are missing.</string>
+
+    <!-- Gravações -->
+    <string name="library_title">Recordings</string>
+    <string name="library_loading">Loading recordings…</string>
+    <string name="library_empty_title">No recordings yet</string>
+    <string name="library_empty_text">Record a game and it will appear here. The files are in Movies/Lume.</string>
+    <string name="library_empty_action">Go to Record</string>
+    <string name="library_error_title">Could not read your recordings</string>
+    <string name="library_error_text">The files are still in Movies/Lume.</string>
+    <string name="library_retry">Try again</string>
+    <string name="library_replay">Replay</string>
+    <string name="library_watch">Watch</string>
+    <string name="library_share">Share</string>
+    <string name="library_open_other">Open in another app</string>
+    <string name="library_delete">Delete</string>
+    <string name="library_more">Options for %1$s</string>
+    <string name="library_no_app">No app can do this.</string>
+    <string name="delete_title">Delete this video?</string>
+    <string name="delete_text">%1$s will be deleted for good.</string>
+    <string name="delete_failed">Android did not let Lume delete this video.</string>
+    <string name="cancel">Cancel</string>
+
+    <!-- Player -->
+    <string name="player_back">Back</string>
+    <string name="player_play">Play</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_position">Position</string>
+    <string name="player_of">%1$s of %2$s</string>
+    <string name="player_failed">Could not play this video. Try opening it in another app.</string>
+    <string name="player_show_controls">Show or hide controls</string>
+
+    <!-- Ajustes -->
+    <string name="settings_next_session">A session is running. Changes here apply to the next one.</string>
+    <string name="settings_video">Video</string>
+    <string name="settings_sound">Sound</string>
+    <string name="settings_replay">Replay</string>
+    <string name="settings_tile">Quick start</string>
+    <string name="settings_limits">What Android does not allow</string>
+    <string name="settings_advanced">Advanced</string>
+    <string name="settings_advanced_hint">Codec, bitrate and what this device supports</string>
+    <string name="settings_about">About</string>
+    <string name="resolution">Resolution</string>
+    <string name="resolution_hint">Never enlarges the original image</string>
+    <string name="resolution_native">Same as the screen</string>
+    <string name="fps">Frames per second</string>
+    <string name="fps_hint">30 makes smaller files and warms the device less</string>
+    <string name="orientation">Orientation</string>
+    <string name="orientation_auto">Automatic</string>
+    <string name="orientation_landscape">Landscape</string>
+    <string name="orientation_portrait">Portrait</string>
+    <string name="orientation_auto_hint">When the screen rotates, another file starts. To get a single file, start from the quick tile with the game already open.</string>
+    <string name="orientation_fixed_hint">Always one file. If the screen rotates, the video gets black bars.</string>
+    <string name="mic_volume">Microphone volume</string>
+    <string name="percent">%1$d%%</string>
+    <string name="replay_memory_hint">Uses memory while the session is open. If memory is short, the replay gets shorter.</string>
+    <string name="tile_text">With the Lume tile in the quick panel, you start and stop without leaving the game.</string>
+    <string name="tile_add">Add quick tile</string>
+    <string name="tile_added">The tile is in your quick panel.</string>
+    <string name="tile_not_added">The tile was not added.</string>
+    <string name="tile_manual">Open the quick panel, tap edit and drag the Lume tile up.</string>
+    <string name="limit_protected">Protected apps, such as banking and movies, appear black.</string>
+    <string name="limit_game_audio">Some games block recording of their sound.</string>
+    <string name="limit_voice_chat">The voices of your teammates in voice chat are not recorded.</string>
+    <string name="limit_mic">Your microphone may go silent while the game uses voice chat.</string>
+    <string name="limit_lock">Capture does not continue with the screen locked. Lume ends it on every Android version.</string>
+    <string name="codec">Codec</string>
+    <string name="codec_hint">H.264 plays anywhere. HEVC and AV1 make smaller files, but some editors do not open them.</string>
+    <string name="automatic">Automatic</string>
+    <string name="codec_h264">H.264</string>
+    <string name="codec_hevc">HEVC</string>
+    <string name="codec_av1">AV1</string>
+    <string name="bitrate">Bitrate</string>
+    <string name="bitrate_hint">Automatic calculates it from the quality. Higher looks better and takes more space.</string>
+    <string name="bitrate_automatic">Automatic</string>
+    <string name="bitrate_custom">Choose</string>
+    <string name="bitrate_value">%1$d Mbps</string>
+    <string name="encoders">Encoders found</string>
+    <string name="encoders_none">None reported yet</string>
+    <string name="encoder_hardware">video chip</string>
+    <string name="encoder_software">processor</string>
+    <string name="encoder_line">%1$s · %2$s</string>
+    <string name="plan">What will be recorded</string>
+    <string name="plan_text">%1$s, %2$d×%3$d at %4$d fps, up to %5$d Mbps</string>
+    <string name="plan_rotates">With the screen the way it is now.</string>
+    <string name="plan_reduced">Different from what you chose, because this device does not support it.</string>
+    <string name="plan_software">The processor will do the work, and the game may slow down.</string>
+    <string name="plan_none">Could not calculate for this device.</string>
+    <string name="about_offline">Lume works offline. It has no account, no ads and sends nothing to anyone.</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="licenses">Licenses</string>
+    <string name="licenses_font">Outfit typeface, SIL Open Font License 1.1</string>
+    <string name="licenses_libraries">AndroidX, Jetpack Compose, Kotlin and kotlinx.coroutines, Apache License 2.0</string>
+
+    <!-- Permissão -->
+    <string name="ask_audio_title">Allow recording sound</string>
+    <string name="ask_audio_game">To record the game sound, Android asks for the microphone permission. Your microphone stays off.</string>
+    <string name="ask_audio_mic">To record your voice and the game sound, Android asks for the microphone permission. Lume only listens while recording or with replay on.</string>
+    <string name="ask_audio_continue">Continue</string>
+    <string name="ask_audio_skip">Record without sound</string>
+
+    <!-- Notificação e bloco rápido -->
+    <string name="channel_session">Recording controls</string>
+    <string name="channel_session_text">Buttons to pause, stop and save the replay. Makes no sound.</string>
+    <string name="channel_result">Saved videos</string>
+    <string name="channel_result_text">Tells you when a video is saved or a recording stops. Makes no sound.</string>
+    <string name="notification_paused">Paused at %1$s</string>
+    <string name="notification_stopped">Recording stopped</string>
+    <string name="notification_problem">Lume could not finish</string>
+    <string name="notification_video">%1$s · %2$s</string>
+    <string name="tile_idle">Tap to record</string>
+    <string name="tile_stop">Recording, tap to stop</string>
+    <string name="tile_paused">Paused, tap to stop</string>
+    <string name="tile_replay">Replay on, tap to record</string>
+    <string name="tile_busy">One moment</string>
+
+    <!-- Plurais -->
+    <plurals name="notice_recovered">
+        <item quantity="one">%1$d interrupted recording was recovered.</item>
+        <item quantity="other">%1$d interrupted recordings were recovered.</item>
+    </plurals>
+    <plurals name="notice_frames_lost_count">
+        <item quantity="one">Storage could not keep up. %1$d frame is missing.</item>
+        <item quantity="other">Storage could not keep up. %1$d frames are missing.</item>
+    </plurals>
+    <plurals name="library_count">
+        <item quantity="one">%1$d video</item>
+        <item quantity="other">%1$d videos</item>
+    </plurals>
+    <plurals name="spoken_seconds">
+        <item quantity="one">%1$d second</item>
+        <item quantity="other">%1$d seconds</item>
+    </plurals>
+    <plurals name="spoken_minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <plurals name="spoken_hours">
+        <item quantity="one">%1$d hour</item>
+        <item quantity="other">%1$d hours</item>
+    </plurals>
+    <string name="notice_recovery_unchecked">Could not check for interrupted recordings.</string>
+    <string name="notice_replay_low_space">Not enough space to save the replay. Free up some space and try again.</string>
+    <plurals name="notification_parts">
+        <item quantity="one">%1$d video · %2$s</item>
+        <item quantity="other">%1$d videos · %2$s</item>
+    </plurals>
+</resources>

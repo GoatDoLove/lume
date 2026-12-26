@@ -1,0 +1,550 @@
+import { ScrollView } from "std-widgets.slint";
+import { Theme, Press, Button, Toggle, Segmented, Pick, Slide, Field, Meter, Row, Switch } from "controls.slint";
+import { App, Cfg, Clip, TrialRow, Phase } from "state.slint";
+export { App, Cfg, Clip, TrialRow, Phase, Theme }
+
+component Notice inherits Rectangle {
+    height: App.notice == "" ? 0px : 48px;
+    visible: App.notice != "";
+    clip: true;
+    background: App.notice-bad ? #5A1A33 : Theme.raised;
+    pure function say(c: string) -> string {
+        if c == "saved" { return @tr("Recording saved"); }
+        if c == "replay_saved" { return @tr("Replay saved"); }
+        if c == "software_encoder" { return @tr("This PC has no compatible video encoder on the graphics card. Recording with the processor. Settings, This PC, finds the best format for it."); }
+        if c == "codec_fallback" { return @tr("The graphics card refused this codec. Recording with another one:"); }
+        if c == "game_audio" { return @tr("Could not capture only the game's sound. Recording everything the PC plays."); }
+        if c == "desktop_audio" { return @tr("No sound output found. Recording without PC audio."); }
+        if c == "mic" { return @tr("Could not open the microphone. Recording without it."); }
+        if c == "capture_fallback" { return @tr("Switched the capture method because the first one saw nothing:"); }
+        if c == "disk_low" { return @tr("Disk almost full. The recording was stopped and saved."); }
+        if c == "write_failed" { return @tr("Could not write the file."); }
+        if c == "replay_failed" { return @tr("Could not save the replay."); }
+        if c == "suspended" { return @tr("The PC went to sleep. The recording was saved up to that point."); }
+        if c == "gpu_lost" { return @tr("The graphics driver restarted. The recording was saved up to that point."); }
+        if c == "finish_failed" { return @tr("The file was not closed properly, but it should still play."); }
+        if c == "empty_recording" { return @tr("Stopped before the first frame. Nothing was saved."); }
+        if c == "replay_off" || c == "replay_empty" { return @tr("There is nothing in the replay yet."); }
+        if c == "replay_waiting" { return @tr("Replay is on, but no game is open yet."); }
+        if c == "no_frames" { return @tr("The game sent no image. Switch it to borderless window and try again."); }
+        if c == "hotkey_busy" { return @tr("Another program already uses this shortcut:"); }
+        if c == "media_foundation" { return @tr("Windows is missing its media components. Install the Media Feature Pack."); }
+        if c == "recorder_missing" { return @tr("The recorder file is missing. Reinstall Lume."); }
+        if c == "recorder_died" { return @tr("The recorder closed unexpectedly. What was already on disk still plays."); }
+        if c == "mic_muted" { return @tr("Microphone muted"); }
+        if c == "mic_on" { return @tr("Microphone back on"); }
+        if c == "mic_none" { return @tr("The microphone is not being recorded now."); }
+        if c == "trial_failed" { return @tr("Could not test this PC:"); }
+        if c == "profile_failed" { return @tr("Could not save the profile:"); }
+        if c == "limit" { return @tr("Space limit reached. Oldest recordings sent to the Recycle Bin:"); }
+        if c == "dropped" { return @tr("Saved, but the PC could not keep up and lost frames:"); }
+        return @tr("Something went wrong:");
+    }
+    HorizontalLayout {
+        padding-left: 24px; padding-right: 12px; spacing: 10px;
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 1;
+            Text { text: root.say(App.notice) + (App.notice-detail == "" ? "" : "  " + App.notice-detail); color: Theme.ink; font-size: 14px; overflow: elide; min-width: 0; accessible-role: text; }
+        }
+        VerticalLayout {
+            alignment: center;
+            Press {
+                width: 32px; height: 32px; border-radius: 8px;
+                label: @tr("Dismiss");
+                background: self.hover ? Theme.line : transparent;
+                clicked => { App.notice = ""; App.dismissed(); }
+                Path { width: 10px; height: 10px; stroke: Theme.ink; stroke-width: 2px; viewbox-width: 10; viewbox-height: 10; commands: "M1 1 L9 9 M9 1 L1 9"; }
+            }
+        }
+    }
+}
+
+component Tab inherits Press {
+    in property <string> text;
+    in property <bool> current;
+    label: root.text;
+    accessible-role: tab;
+    accessible-checkable: true;
+    accessible-checked: root.current;
+    height: 40px;
+    ring: 8px;
+    min-width: t.preferred-width + 28px;
+    t := Text { text: root.text; color: root.current ? Theme.ink : Theme.soft; font-size: 15px; font-weight: root.current ? 600 : 400; }
+    if root.current: Rectangle { y: parent.height - 3px; width: t.preferred-width; height: 3px; border-radius: 1.5px; background: Theme.accent; }
+}
+
+component Stat inherits VerticalLayout {
+    in property <string> name;
+    in property <string> value;
+    spacing: 2px;
+    horizontal-stretch: 1;
+    Text { text: root.value; color: Theme.ink; font-size: 16px; font-weight: 600; horizontal-alignment: center; overflow: elide; min-width: 0; }
+    Text { text: root.name; color: Theme.soft; font-size: 12px; horizontal-alignment: center; overflow: elide; min-width: 0; }
+}
+
+// A marca é o botão de gravar. Nada anima enquanto o jogo roda.
+component Scene inherits Rectangle {
+    property <bool> live: App.phase == Phase.recording || App.phase == Phase.paused;
+    property <bool> active: root.live || App.watching;
+    // Em janela baixa a marca encolhe, os controles nunca. Pixels inteiros: em tamanho
+    // fracionário o desenho sai serrilhado.
+    property <length> tile: round(clamp(root.height - 330px, 96px, 216px) / 2px) * 2px;
+    clip: true;
+    background: Theme.night;
+    Rectangle {
+        property <length> d: root.tile * 2.4;
+        width: self.d; height: self.d;
+        x: (parent.width - self.d) / 2;
+        y: mark.y + root.tile / 2 - self.d / 2;
+        background: @radial-gradient(circle, (root.live ? Theme.live : Theme.accent).with-alpha(0.26) 0%, (root.live ? Theme.live : Theme.accent).with-alpha(0) 70%);
+    }
+    mark := Press {
+        x: round((root.width - self.width) / 2px) * 1px;
+        y: round((root.height - root.tile - 236px) / 2px) * 1px;
+        width: root.tile; height: root.tile;
+        ring: self.width * 0.24;
+        border-radius: self.width * 0.24;
+        label: root.live ? @tr("Stop recording") : @tr("Record");
+        enabled: App.phase != Phase.starting && App.phase != Phase.saving;
+        background: root.live ? Theme.raised : Theme.accent;
+        clicked => { App.toggle-record(); }
+        Rectangle {
+            border-radius: parent.border-radius;
+            background: root.live ? transparent : @linear-gradient(180deg, #FFFFFF38 0%, #00000038 100%);
+            border-width: root.live ? 3px : 0px;
+            border-color: App.phase == Phase.paused ? Theme.warm : Theme.live;
+        }
+        // Mesmas barras do ícone (brand/gerar.py), em 512 avos.
+        for b[i] in [[108, 236, 332], [182, 164, 372], [256, 92, 420], [330, 196, 388], [404, 262, 340]]: Rectangle {
+            x: (b[0] - 23) / 512 * parent.width;
+            y: b[1] / 512 * parent.height;
+            width: 46 / 512 * parent.width;
+            height: (b[2] - b[1]) / 512 * parent.height;
+            border-radius: self.width / 2;
+            background: i == 2 ? #FFFFFF : root.live ? Theme.accent : Theme.night;
+        }
+        if mark.hover: Rectangle { border-radius: parent.border-radius; background: #FFFFFF18; }
+    }
+    VerticalLayout {
+        y: mark.y + mark.height + 24px;
+        alignment: start;
+        spacing: 14px;
+        padding-left: 20px; padding-right: 20px;
+        HorizontalLayout {
+            alignment: center;
+            spacing: 12px;
+            if root.live: VerticalLayout { alignment: center; Rectangle { width: 12px; height: 12px; border-radius: 6px; background: App.phase == Phase.paused ? Theme.warm : Theme.live; } }
+            Text {
+                color: Theme.ink;
+                font-size: root.live || App.phase == Phase.counting ? 42px : 24px;
+                font-weight: 600;
+                text: root.live ? App.clock : App.phase == Phase.counting ? App.count : App.phase == Phase.starting ? @tr("Starting…") : App.phase == Phase.saving ? @tr("Saving…") : App.watching ? @tr("Watching the game") : @tr("Ready to record");
+            }
+        }
+        HorizontalLayout {
+            alignment: center;
+            spacing: 10px;
+            Button {
+                primary: true;
+                text: root.live ? @tr("Stop") : App.phase == Phase.counting ? @tr("Cancel") : @tr("Record");
+                enabled: mark.enabled;
+                clicked => { App.toggle-record(); }
+            }
+            if root.live: Button {
+                text: App.phase == Phase.paused ? @tr("Resume") : @tr("Pause");
+                clicked => { App.toggle-pause(); }
+            }
+            if App.cfg.replay: Button {
+                text: App.watching && App.replay-ready != "" && root.width > 480px ? @tr("Save last {}", App.replay-ready) : @tr("Save replay");
+                enabled: App.watching;
+                clicked => { App.save-replay(); }
+            }
+        }
+        Text {
+            horizontal-alignment: center;
+            color: Theme.soft;
+            font-size: 14px;
+            overflow: elide;
+            text: root.live ? App.size-now + (App.dropped > 0 ? "  ·  " + @tr("{} lost frames", App.dropped) : "")
+                : @tr("or press {} inside the game", App.cfg.hotkey-record);
+        }
+    }
+    if root.active: Rectangle {
+        x: 20px; width: parent.width - 40px;
+        y: parent.height - self.height - 16px;
+        height: 56px;
+        border-radius: 12px;
+        background: Theme.panel;
+        HorizontalLayout {
+            padding: 8px;
+            Stat { name: @tr("Lume CPU"); value: App.use-cpu; }
+            Stat { name: @tr("Memory"); value: App.use-memory; }
+            Stat { name: @tr("Video bitrate"); value: App.use-rate; }
+            Stat { name: @tr("Game fps"); value: App.use-fps; }
+        }
+    }
+    if App.subject != "": Text {
+        y: 18px; x: 24px; width: root.width - 48px;
+        text: App.subject;
+        color: Theme.soft; font-size: 13px; overflow: elide; horizontal-alignment: center;
+    }
+}
+
+component Label inherits Text { color: Theme.soft; font-size: 14px; }
+
+component Quick inherits ScrollView {
+    VerticalLayout {
+        padding: 28px;
+        spacing: 24px;
+        alignment: start;
+        VerticalLayout {
+            spacing: 8px;
+            Label { text: @tr("What to record"); }
+            Pick { name: @tr("What to record"); options: App.targets; current: App.cfg.target; opened => { App.refresh(); } picked(i) => { App.cfg.target = i; App.edited(); } }
+        }
+        VerticalLayout {
+            spacing: 8px;
+            HorizontalLayout {
+                Label { text: @tr("Quality"); horizontal-stretch: 1; }
+                Label { text: App.estimate; }
+            }
+            Segmented { label: @tr("Quality"); options: [@tr("Small file"), @tr("Balanced"), @tr("Best")]; current: App.cfg.quality; picked(i) => { App.cfg.quality = i; App.edited(); } }
+        }
+        VerticalLayout {
+            spacing: 8px;
+            Label { text: @tr("PC sound"); }
+            Segmented { label: @tr("PC sound"); options: [@tr("Off"), @tr("Everything"), @tr("Only the game")]; current: App.cfg.desktop; picked(i) => { App.cfg.desktop = i; App.edited(); } }
+            if App.phase != Phase.idle || App.watching: Meter { level: App.desktop-level; }
+        }
+        VerticalLayout {
+            spacing: 8px;
+            Row {
+                control: 46px;
+                title: @tr("Microphone");
+                hint: App.cfg.separate && App.cfg.mic && App.cfg.desktop != 0 ? @tr("Saved on its own track too, for editing") : "";
+                Toggle { label: @tr("Microphone"); on: App.cfg.mic; clicked => { App.cfg.mic = !App.cfg.mic; App.edited(); } }
+            }
+            if App.cfg.mic && (App.phase != Phase.idle || App.watching): HorizontalLayout {
+                spacing: 12px;
+                VerticalLayout { alignment: center; horizontal-stretch: 1; Meter { level: App.mic-level; } }
+                Button { height: 32px; text: App.mic-muted ? @tr("Unmute") : @tr("Mute"); clicked => { App.toggle-mic(); } }
+            }
+        }
+        Row {
+            control: 46px;
+            title: @tr("Instant replay");
+            hint: @tr("Keeps the last moments in memory. Press {} to save them.", App.cfg.hotkey-replay);
+            Toggle { label: @tr("Instant replay"); on: App.cfg.replay; clicked => { App.cfg.replay = !App.cfg.replay; App.edited(); } }
+        }
+        if App.cfg.replay: Pick { name: @tr("Replay length"); options: App.lengths; current: App.cfg.replay-len; picked(i) => { App.cfg.replay-len = i; App.edited(); } }
+    }
+}
+
+component Clips inherits VerticalLayout {
+    padding: 28px;
+    spacing: 16px;
+    HorizontalLayout {
+        spacing: 12px;
+        Text { text: @tr("Recordings"); color: Theme.ink; font-size: 26px; font-weight: 600; vertical-alignment: center; }
+        Text { text: App.disk == "" ? "" : @tr("{} free on this disk", App.disk); color: Theme.soft; font-size: 14px; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+        Button { text: @tr("Open folder"); clicked => { App.open-folder(); } }
+    }
+    if App.clips.length == 0: VerticalLayout {
+        alignment: center;
+        vertical-stretch: 1;
+        spacing: 8px;
+        Text { text: @tr("No recordings yet"); color: Theme.ink; font-size: 20px; font-weight: 600; horizontal-alignment: center; }
+        Text { text: @tr("Press {} in a game and it will appear here.", App.cfg.hotkey-record); color: Theme.soft; font-size: 15px; horizontal-alignment: center; }
+    }
+    if App.clips.length > 0: ScrollView {
+        vertical-stretch: 1;
+        VerticalLayout {
+            alignment: start;
+            spacing: 6px;
+            for c[i] in App.clips: Rectangle {
+                height: 64px;
+                border-radius: 12px;
+                background: Theme.night;
+                HorizontalLayout {
+                    padding-left: 16px; padding-right: 12px; spacing: 8px;
+                    VerticalLayout {
+                        alignment: center;
+                        horizontal-stretch: 1;
+                        spacing: 2px;
+                        Text { text: c.name; color: Theme.ink; font-size: 15px; overflow: elide; min-width: 0; }
+                        Text { text: (c.replay ? @tr("Replay") + "  ·  " : "") + c.detail; color: Theme.soft; font-size: 13px; overflow: elide; min-width: 0; }
+                    }
+                    for b[k] in [@tr("Play"), @tr("Show"), @tr("Delete")]: VerticalLayout {
+                        alignment: center;
+                        Button {
+                            height: 36px;
+                            text: b;
+                            danger: k == 2;
+                            label: b + " " + c.name;
+                            clicked => { if k == 0 { App.open-clip(i); } else if k == 1 { App.show-clip(i); } else { App.trash-clip(i); } }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+component HotkeyBox inherits Press {
+    in property <int> index;
+    in property <string> value;
+    in property <string> name;
+    property <bool> waiting: App.capturing-key == root.index;
+    label: root.name + ": " + root.value;
+    height: 40px;
+    border-radius: 10px;
+    background: root.waiting ? Theme.line : root.hover ? Theme.raised : Theme.night;
+    clicked => { App.capturing-key = root.index; keys.focus(); }
+    keys := FocusScope {
+        width: 0; height: 0;
+        focus-on-click: false;
+        focus-on-tab-navigation: false;
+        focus-changed-event => { if !self.has-focus && root.waiting { App.capturing-key = 0; } }
+        key-pressed(e) => {
+            if !root.waiting { return reject; }
+            if e.text == Key.Escape { App.capturing-key = 0; return accept; }
+            if e.text == Key.Delete || e.text == Key.Backspace { App.capturing-key = 0; App.clear-key(root.index); return accept; }
+            if App.key-chosen(e.text, e.modifiers.control, e.modifiers.alt, e.modifiers.shift) { App.capturing-key = 0; }
+            accept
+        }
+    }
+    Text { text: root.waiting ? @tr("Press the new shortcut…") : root.value == "" ? @tr("None") : root.value; color: root.waiting ? Theme.accent : Theme.ink; font-size: 14px; }
+}
+
+component Page inherits ScrollView {
+    in property <string> title;
+    VerticalLayout {
+        padding: 28px;
+        spacing: 20px;
+        alignment: start;
+        Text { text: root.title; color: Theme.ink; font-size: 24px; font-weight: 600; }
+        @children
+    }
+}
+
+component Settings inherits HorizontalLayout {
+    in-out property <int> section;
+    Rectangle {
+        width: 196px;
+        background: Theme.night;
+        VerticalLayout {
+            padding: 14px;
+            spacing: 4px;
+            for name[i] in [@tr("Video"), @tr("Encoder"), @tr("Sound"), @tr("Replay"), @tr("Files"), @tr("Shortcuts"), @tr("General"), @tr("This PC")]: Press {
+                label: name;
+                accessible-role: tab;
+                accessible-checkable: true;
+                accessible-checked: i == root.section;
+                height: 38px;
+                border-radius: 9px;
+                background: i == root.section ? Theme.line : self.hover ? Theme.raised : transparent;
+                clicked => { root.section = i; }
+                Text { x: 14px; width: parent.width - 20px; text: name; color: i == root.section ? Theme.ink : Theme.soft; font-size: 15px; font-weight: i == root.section ? 600 : 400; overflow: elide; }
+            }
+            Rectangle { vertical-stretch: 1; }
+            HorizontalLayout {
+                padding-left: 14px; padding-right: 4px;
+                Text { text: @tr("Advanced"); color: Theme.ink; font-size: 14px; vertical-alignment: center; horizontal-stretch: 1; }
+                Toggle { label: @tr("Advanced"); on: App.cfg.advanced; clicked => { App.cfg.advanced = !App.cfg.advanced; App.edited(); } }
+            }
+        }
+    }
+    if root.section == 0: Page {
+        title: @tr("Video");
+            Row { title: @tr("Resolution"); hint: @tr("Never enlarges the original image"); Pick { name: @tr("Resolution"); options: App.heights; current: App.cfg.height; picked(i) => { App.cfg.height = i; App.edited(); } } }
+            if App.cfg.advanced: Row { title: @tr("Exact height"); hint: @tr("Any value from 240 to 4320. 0 follows the game."); Field { label: @tr("Exact height"); value: App.cfg.height-exact; number: true; suffix: "px"; done(t) => { App.cfg.height-exact = t; App.edited(); } } }
+            Row { title: @tr("Frames per second"); Pick { name: @tr("Frames per second"); options: App.rates; current: App.cfg.fps; picked(i) => { App.cfg.fps = i; App.edited(); } } }
+            if App.cfg.advanced: Row { title: @tr("Exact frame rate"); hint: @tr("Any value from 10 to 240"); Field { label: @tr("Exact frame rate"); value: App.cfg.fps-exact; number: true; suffix: "fps"; done(t) => { App.cfg.fps-exact = t; App.edited(); } } }
+            Row { title: @tr("Quality"); Segmented { label: @tr("Quality"); options: [@tr("Small file"), @tr("Balanced"), @tr("Best")]; current: App.cfg.quality; picked(i) => { App.cfg.quality = i; App.edited(); } } }
+            Switch { title: @tr("Show the mouse cursor"); on: App.cfg.cursor; clicked => { App.cfg.cursor = !App.cfg.cursor; App.edited(); } }
+            if App.cfg.advanced: Row { title: @tr("Capture method"); hint: @tr("Automatic: the whole screen for fullscreen games, the window for the others"); Pick { name: @tr("Capture method"); options: [@tr("Automatic"), "Windows Graphics Capture", "Desktop Duplication"]; current: App.cfg.backend; picked(i) => { App.cfg.backend = i; App.edited(); } } }
+            if App.cfg.advanced: Row { title: @tr("Frame timing"); hint: @tr("Variable skips repeated frames and saves processor. Constant suits older video editors."); Segmented { label: @tr("Frame timing"); options: [@tr("Automatic"), @tr("Constant"), @tr("Variable")]; current: App.cfg.timing; picked(i) => { App.cfg.timing = i; App.edited(); } } }
+    }
+    if root.section == 1: Page {
+        title: @tr("Encoder");
+            Row { title: @tr("Codec"); hint: @tr("H.264 plays anywhere. HEVC and AV1 make smaller files, but some editors do not open them."); Segmented { label: @tr("Codec"); options: [@tr("Automatic"), "H.264", "HEVC", "AV1"]; current: App.cfg.codec; picked(i) => { App.cfg.codec = i; App.edited(); } } }
+            Row { title: @tr("Rate control"); hint: @tr("Variable spends less on still scenes. Fixed quality lets the size grow with the scene."); Segmented { label: @tr("Rate control"); options: [@tr("Variable"), @tr("Constant"), @tr("Fixed quality")]; current: App.cfg.rate; picked(i) => { App.cfg.rate = i; App.edited(); } } }
+            if App.cfg.rate != 2: Row { title: @tr("Bitrate"); hint: @tr("Empty: calculated from the quality"); Field { label: @tr("Bitrate"); value: App.cfg.bitrate; number: true; suffix: "kbps"; placeholder: @tr("Automatic"); done(t) => { App.cfg.bitrate = t; App.edited(); } } }
+            if App.cfg.rate == 2: Row { title: @tr("Quality level"); hint: @tr("Higher looks better and takes more space"); Slide { label: @tr("Quality level"); low: 1; high: 100; step: 1; snap: 70; value: App.cfg.quality-level; shown: round(self.value); changed(v) => { App.cfg.quality-level = v; App.edited(); } } }
+            Row { title: @tr("Effort"); hint: @tr("More effort improves the image a little and costs performance"); Pick { name: @tr("Effort"); options: [@tr("Automatic"), @tr("Fast"), @tr("Balanced"), @tr("Best")]; current: App.cfg.effort; picked(i) => { App.cfg.effort = i; App.edited(); } } }
+            if App.cfg.advanced: Row { title: @tr("H.264 profile"); hint: @tr("High makes the smallest files. Use the others only for very old players."); Segmented { label: @tr("H.264 profile"); options: ["High", "Main", "Baseline"]; current: App.cfg.profile; picked(i) => { App.cfg.profile = i; App.edited(); } } }
+            if App.cfg.advanced: Row { title: @tr("Keyframe interval"); hint: @tr("Longer makes smaller files, but editing and seeking are less precise"); Pick { name: @tr("Keyframe interval"); options: ["1 s", "2 s", "3 s", "4 s", "5 s", "10 s"]; current: App.cfg.keyframe; picked(i) => { App.cfg.keyframe = i; App.edited(); } } }
+            if App.cfg.advanced: Row { title: @tr("Recorder priority"); hint: @tr("Automatic goes ahead of the game only when the graphics card does the work"); Pick { name: @tr("Recorder priority"); options: [@tr("Automatic"), @tr("Low"), @tr("Normal"), @tr("High")]; current: App.cfg.priority; picked(i) => { App.cfg.priority = i; App.edited(); } } }
+            if App.cfg.advanced: Switch { title: @tr("Encode with the processor"); hint: @tr("Costs game performance. Use only if the graphics card fails."); on: App.cfg.software; clicked => { App.cfg.software = !App.cfg.software; App.edited(); } }
+            if App.cfg.advanced: Row { title: @tr("Encoders found"); VerticalLayout { for e in App.encoders: Text { text: e; color: Theme.soft; font-size: 13px; overflow: elide; min-width: 0; } } }
+    }
+    if root.section == 2: Page {
+        title: @tr("Sound");
+            Row { title: @tr("PC sound"); Segmented { label: @tr("PC sound"); options: [@tr("Off"), @tr("Everything"), @tr("Only the game")]; current: App.cfg.desktop; picked(i) => { App.cfg.desktop = i; App.edited(); } } }
+            Row { title: @tr("PC volume"); Slide { label: @tr("PC volume"); value: App.cfg.desktop-volume; shown: round(self.value * 100) + "%"; changed(v) => { App.cfg.desktop-volume = v; App.edited(); } } }
+            Switch { title: @tr("Record the microphone"); on: App.cfg.mic; clicked => { App.cfg.mic = !App.cfg.mic; App.edited(); } }
+            Row { title: @tr("Microphone"); Pick { name: @tr("Microphone"); options: App.mics; current: App.cfg.mic-device; picked(i) => { App.cfg.mic-device = i; App.edited(); } } }
+            Row { title: @tr("Microphone volume"); Slide { label: @tr("Microphone volume"); value: App.cfg.mic-volume; shown: round(self.value * 100) + "%"; changed(v) => { App.cfg.mic-volume = v; App.edited(); } } }
+            Row { title: @tr("Noise gate"); hint: @tr("Silences keyboard and fan noise while you are not speaking"); Pick { name: @tr("Noise gate"); options: [@tr("Off"), @tr("Light"), @tr("Medium"), @tr("Strong")]; current: App.cfg.mic-gate; picked(i) => { App.cfg.mic-gate = i; App.edited(); } } }
+            Switch { title: @tr("Separate tracks"); hint: @tr("Besides the mix, saves game and microphone on their own tracks"); on: App.cfg.separate; clicked => { App.cfg.separate = !App.cfg.separate; App.edited(); } }
+            if App.cfg.advanced: Row { title: @tr("Audio quality"); hint: @tr("Kilobits per second for each track"); Segmented { label: @tr("Audio quality"); options: ["96", "128", "160", "192"]; current: App.cfg.audio-rate; picked(i) => { App.cfg.audio-rate = i; App.edited(); } } }
+    }
+    if root.section == 3: Page {
+        title: @tr("Replay");
+            Switch { title: @tr("Instant replay"); hint: @tr("Keeps the last moments in memory, without writing to the disk"); on: App.cfg.replay; clicked => { App.cfg.replay = !App.cfg.replay; App.edited(); } }
+            Row { title: @tr("Replay length"); Pick { name: @tr("Replay length"); options: App.lengths; current: App.cfg.replay-len; picked(i) => { App.cfg.replay-len = i; App.edited(); } } }
+            Row { title: @tr("Memory limit"); hint: @tr("If it fills up, the replay gets shorter instead of using more memory"); Field { label: @tr("Memory limit"); value: App.cfg.replay-mb; number: true; suffix: "MB"; done(t) => { App.cfg.replay-mb = t; App.edited(); } } }
+    }
+    if root.section == 4: Page {
+        title: @tr("Files");
+            Row { title: @tr("Recordings folder"); hint: App.cfg.folder; control: 130px; Button { text: @tr("Change"); clicked => { App.choose-folder(); } } }
+            VerticalLayout { spacing: 8px; Row { title: @tr("File name"); hint: App.name-sample; control: 330px; Field { label: @tr("File name"); value: App.cfg.name-template;  done(t) => { App.cfg.name-template = t; App.edited(); } } } Text { text: @tr("You can use") + " {game} {date} {time} {size} {fps}"; color: Theme.soft; font-size: 13px; } }
+            Switch { title: @tr("One folder per game"); on: App.cfg.game-folders; clicked => { App.cfg.game-folders = !App.cfg.game-folders; App.edited(); } }
+            Row { title: @tr("Split the recording"); hint: @tr("Starts a new file at each interval, with nothing lost in between"); Pick { name: @tr("Split the recording"); options: [@tr("Off"), "5 min", "10 min", "15 min", "30 min", "60 min"]; current: App.cfg.split; picked(i) => { App.cfg.split = i; App.edited(); } } }
+            Row { title: @tr("Space limit"); hint: @tr("Above this, the oldest Lume recordings go to the Recycle Bin. Drives without one delete them for good."); Field { label: @tr("Space limit"); value: App.cfg.max-gb; number: true; suffix: "GB"; placeholder: @tr("No limit"); done(t) => { App.cfg.max-gb = t; App.edited(); } } }
+            if App.cfg.advanced: Row { title: @tr("Stop when the disk has less than"); Field { label: @tr("Stop when the disk has less than"); value: App.cfg.min-free; number: true; suffix: "GB"; done(t) => { App.cfg.min-free = t; App.edited(); } } }
+    }
+    if root.section == 5: Page {
+        title: @tr("Shortcuts");
+            Row { title: @tr("Record and stop"); HotkeyBox { index: 1; name: @tr("Record and stop"); value: App.cfg.hotkey-record; } }
+            Row { title: @tr("Pause and resume"); HotkeyBox { index: 2; name: @tr("Pause and resume"); value: App.cfg.hotkey-pause; } }
+            Row { title: @tr("Save replay"); HotkeyBox { index: 3; name: @tr("Save replay"); value: App.cfg.hotkey-replay; } }
+            Row { title: @tr("Mute the microphone"); HotkeyBox { index: 4; name: @tr("Mute the microphone"); value: App.cfg.hotkey-mic; } }
+            Text { text: @tr("Click a shortcut and press the new keys. Delete removes it, Esc cancels."); color: Theme.soft; font-size: 13px; wrap: word-wrap; }
+    }
+    if root.section == 6: Page {
+        title: @tr("General");
+            Switch { title: @tr("Record automatically"); hint: @tr("Starts when a fullscreen game opens and stops when it closes"); on: App.cfg.auto-record; clicked => { App.cfg.auto-record = !App.cfg.auto-record; App.edited(); } }
+            Row { title: @tr("Countdown"); hint: @tr("Time to get back to the game before recording starts"); Segmented { label: @tr("Countdown"); options: [@tr("Off"), "3 s", "5 s", "10 s"]; current: App.cfg.countdown; picked(i) => { App.cfg.countdown = i; App.edited(); } } }
+            Switch { title: @tr("Sound cues"); hint: @tr("A short tone when recording starts, stops or a replay is saved"); on: App.cfg.sounds; clicked => { App.cfg.sounds = !App.cfg.sounds; App.edited(); } }
+            Switch { title: @tr("Open with Windows"); hint: @tr("Stays in the notification area"); on: App.cfg.autostart; clicked => { App.cfg.autostart = !App.cfg.autostart; App.edited(); } }
+            Row { title: @tr("Language"); Segmented { label: @tr("Language"); options: [@tr("Automatic"), "English", "Português"]; current: App.cfg.lang; picked(i) => { App.cfg.lang = i; App.edited(); } } }
+            Row {
+                title: @tr("Accent color");
+                HorizontalLayout {
+                    alignment: end;
+                    spacing: 12px;
+                    for c[i] in Theme.accents: Press {
+                        width: 32px; height: 32px; border-radius: 16px; ring: 16px;
+                        label: @tr("Accent color") + " " + (i + 1);
+                        accessible-role: radio-button;
+                        accessible-checkable: true;
+                        accessible-checked: i == App.cfg.accent;
+                        background: c;
+                        clicked => { App.cfg.accent = i; App.edited(); }
+                        if i == App.cfg.accent: Rectangle { width: 12px; height: 12px; border-radius: 6px; background: Theme.night; }
+                    }
+                }
+            }
+            VerticalLayout {
+                spacing: 12px;
+                Row {
+                    title: @tr("Profiles");
+                    hint: @tr("Keep a full set of settings for each game and switch in one click");
+                    Pick { name: @tr("Profiles"); options: App.profiles; current: App.profile; picked(i) => { App.use-profile(i); } }
+                }
+                HorizontalLayout {
+                    alignment: end;
+                    spacing: 10px;
+                    who := Field { width: 220px; label: @tr("Profile name"); placeholder: @tr("Name of the new profile"); explicit: true; done(t) => { App.save-profile(t); } }
+                    Button { text: @tr("Save profile"); enabled: who.typed != ""; clicked => { who.commit(); } }
+                    if App.profile >= 0: Button { danger: true; text: @tr("Delete profile"); clicked => { App.delete-profile(App.profile); } }
+                }
+            }
+            Text { text: @tr("Lume works offline. It has no account and sends nothing to anyone.") + "\nMade with Slint · https://slint.dev"; color: Theme.soft; font-size: 13px; wrap: word-wrap; }
+    }
+    if root.section == 7: Page {
+        title: @tr("This PC");
+            Text { text: @tr("Records a test scene in memory for a few seconds in each format and measures how much of this PC it takes. Close your games first."); color: Theme.ink; font-size: 15px; wrap: word-wrap; }
+            HorizontalLayout {
+                alignment: start;
+                spacing: 10px;
+                Button { primary: true; text: App.testing ? @tr("Testing…") : @tr("Test this PC"); enabled: !App.testing && App.phase == Phase.idle && !App.watching; clicked => { App.run-trial(); } }
+                if App.advice != "" && !App.testing: Button { text: @tr("Use {}", App.advice); clicked => { App.take-advice(); } }
+            }
+            for t in App.trials: Rectangle {
+                height: 60px;
+                border-radius: 12px;
+                background: Theme.night;
+                HorizontalLayout {
+                    padding-left: 16px; padding-right: 16px; spacing: 12px;
+                    VerticalLayout {
+                        alignment: center; horizontal-stretch: 1; spacing: 2px;
+                        Text { text: t.name; color: Theme.ink; font-size: 15px; font-weight: 600; }
+                        Text { text: t.detail; color: Theme.soft; font-size: 13px; overflow: elide; min-width: 0; }
+                    }
+                    Text { vertical-alignment: center; text: t.good ? @tr("Comfortable") : @tr("Heavy"); color: t.good ? Theme.ink : Theme.warm; font-size: 14px; font-weight: 600; }
+                }
+            }
+            Text { text: @tr("The test has no game running, so a heavy game leaves less room than shown here."); color: Theme.soft; font-size: 13px; wrap: word-wrap; }
+    }
+}
+
+export component MainWindow inherits Window {
+    in-out property <int> page;
+    in-out property <int> section;
+    property <int> capturing: App.capturing-key;
+    changed capturing => { App.capture-changed(); }
+    title: "Lume";
+    icon: @image-url("../../../brand/icone-app.svg");
+    preferred-width: 1040px; preferred-height: 680px;
+    min-width: 760px; min-height: 540px;
+    background: Theme.panel;
+    default-font-family: "Outfit";
+    default-font-size: 15px;
+    VerticalLayout {
+        Rectangle {
+            height: 60px;
+            background: Theme.night;
+            HorizontalLayout {
+                padding-left: 24px; padding-right: 20px; spacing: 12px;
+                VerticalLayout { alignment: center; horizontal-stretch: 0; Image { source: @image-url("../../../brand/logotipo-escuro.svg"); width: 104px; height: 34px; image-fit: contain; } }
+                Rectangle { horizontal-stretch: 1; }
+                VerticalLayout {
+                    alignment: center;
+                    HorizontalLayout {
+                        Tab { text: @tr("Record"); current: root.page == 0; clicked => { root.page = 0; } }
+                        Tab { text: @tr("Recordings"); current: root.page == 1; clicked => { root.page = 1; App.refresh(); } }
+                        Tab { text: @tr("Settings"); current: root.page == 2; clicked => { root.page = 2; App.refresh(); } }
+                    }
+                }
+            }
+        }
+        Notice {}
+        if root.page == 0: HorizontalLayout {
+            vertical-stretch: 1;
+            Scene { horizontal-stretch: 1; min-width: 340px; }
+            Quick { width: 420px; }
+        }
+        if root.page == 1: Clips { vertical-stretch: 1; }
+        if root.page == 2: Settings { vertical-stretch: 1; section <=> root.section; }
+    }
+}
+
+export component Tray inherits SystemTrayIcon {
+    in property <Phase> phase;
+    in property <bool> watching;
+    in property <bool> replay;
+    callback open();
+    callback toggle-record();
+    callback toggle-pause();
+    callback save-replay();
+    callback quit();
+    // Cada estado tem uma forma própria, não só uma cor.
+    icon: root.phase == Phase.recording ? @image-url("../../../brand/bandeja-gravando.svg")
+        : root.phase == Phase.paused ? @image-url("../../../brand/bandeja-pausado.svg")
+        : root.watching ? @image-url("../../../brand/bandeja-buffer.svg")
+        : @image-url("../../../brand/bandeja-ocioso.svg");
+    tooltip: root.phase == Phase.recording ? @tr("Lume: recording") : root.phase == Phase.paused ? @tr("Lume: paused") : root.watching ? @tr("Lume: replay on") : "Lume";
+    clicked => { root.open(); }
+    Menu {
+        MenuItem { title: @tr("Open Lume"); activated => { root.open(); } }
+        MenuSeparator {}
+        MenuItem { title: root.phase == Phase.idle ? @tr("Record") : @tr("Stop recording"); activated => { root.toggle-record(); } }
+        if root.phase == Phase.recording || root.phase == Phase.paused: MenuItem { title: root.phase == Phase.paused ? @tr("Resume") : @tr("Pause"); activated => { root.toggle-pause(); } }
+        if root.replay: MenuItem { title: @tr("Save replay"); enabled: root.watching; activated => { root.save-replay(); } }
+        MenuSeparator {}
+        MenuItem { title: @tr("Quit"); activated => { root.quit(); } }
+    }
+}

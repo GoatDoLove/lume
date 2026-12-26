@@ -1,0 +1,574 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: pt\n"
+
+msgid "Recording saved"
+msgstr "Gravação salva"
+
+msgid "Replay saved"
+msgstr "Replay salvo"
+
+msgid "The graphics card refused this codec. Recording with another one:"
+msgstr "A placa de vídeo recusou este codec. Gravando com outro:"
+
+msgid "Could not capture only the game's sound. Recording everything the PC plays."
+msgstr "Não deu para capturar só o som do jogo. Gravando tudo que o PC toca."
+
+msgid "No sound output found. Recording without PC audio."
+msgstr "Nenhuma saída de som encontrada. Gravando sem o áudio do PC."
+
+msgid "Could not open the microphone. Recording without it."
+msgstr "Não deu para abrir o microfone. Gravando sem ele."
+
+msgid "Switched the capture method because the first one saw nothing:"
+msgstr "O método de captura foi trocado porque o primeiro não via nada:"
+
+msgid "Disk almost full. The recording was stopped and saved."
+msgstr "Disco quase cheio. A gravação foi encerrada e salva."
+
+msgid "Could not write the file."
+msgstr "Não deu para gravar o arquivo."
+
+msgid "The file was not closed properly, but it should still play."
+msgstr "O arquivo não foi fechado direito, mas ainda deve abrir."
+
+msgid "Stopped before the first frame. Nothing was saved."
+msgstr "Parou antes do primeiro quadro. Nada foi salvo."
+
+msgid "There is nothing in the replay yet."
+msgstr "Ainda não há nada no replay."
+
+msgid "Replay is on, but no game is open yet."
+msgstr "O replay está ligado, mas nenhum jogo está aberto."
+
+msgid "The game sent no image. Switch it to borderless window and try again."
+msgstr "O jogo não enviou imagem. Mude para janela sem bordas e tente de novo."
+
+msgid "Another program already uses this shortcut:"
+msgstr "Outro programa já usa este atalho:"
+
+msgid "Windows is missing its media components. Install the Media Feature Pack."
+msgstr "Faltam componentes de mídia no Windows. Instale o Pacote de Recursos de Mídia."
+
+msgid "The recorder file is missing. Reinstall Lume."
+msgstr "O arquivo do gravador sumiu. Reinstale o Lume."
+
+msgid "The recorder closed unexpectedly. What was already on disk still plays."
+msgstr "O gravador fechou sem aviso. O que já estava no disco ainda abre."
+
+msgid "Saved, but the PC could not keep up and lost frames:"
+msgstr "Salvo, mas o PC não acompanhou e perdeu quadros:"
+
+msgid "Something went wrong:"
+msgstr "Algo deu errado:"
+
+msgid "Dismiss"
+msgstr "Dispensar"
+
+msgid "Stop recording"
+msgstr "Parar gravação"
+
+msgid "Record"
+msgstr "Gravar"
+
+msgid "Starting…"
+msgstr "Iniciando…"
+
+msgid "Saving…"
+msgstr "Salvando…"
+
+msgid "Watching the game"
+msgstr "De olho no jogo"
+
+msgid "Ready to record"
+msgstr "Pronto para gravar"
+
+msgid "Stop"
+msgstr "Parar"
+
+msgid "Resume"
+msgstr "Continuar"
+
+msgid "Pause"
+msgstr "Pausar"
+
+msgid "Save last {}"
+msgstr "Salvar últimos {}"
+
+msgid "Save replay"
+msgstr "Salvar replay"
+
+msgid "{} lost frames"
+msgstr "{} quadros perdidos"
+
+msgid "or press {} inside the game"
+msgstr "ou aperte {} dentro do jogo"
+
+msgid "What to record"
+msgstr "O que gravar"
+
+msgid "Quality"
+msgstr "Qualidade"
+
+msgid "Small file"
+msgstr "Arquivo menor"
+
+msgid "Balanced"
+msgstr "Equilíbrio"
+
+msgid "Best"
+msgstr "Melhor"
+
+msgid "PC sound"
+msgstr "Som do PC"
+
+msgid "Off"
+msgstr "Desligado"
+
+msgid "Everything"
+msgstr "Tudo"
+
+msgid "Only the game"
+msgstr "Só o jogo"
+
+msgid "Microphone"
+msgstr "Microfone"
+
+msgid "Saved on its own track too, for editing"
+msgstr "Também fica em uma faixa própria, para editar"
+
+msgid "Instant replay"
+msgstr "Replay instantâneo"
+
+msgid "Keeps the last moments in memory. Press {} to save them."
+msgstr "Guarda os últimos momentos na memória. Aperte {} para salvar."
+
+msgid "Replay length"
+msgstr "Duração do replay"
+
+msgid "Recordings"
+msgstr "Gravações"
+
+msgid "{} free on this disk"
+msgstr "{} livres neste disco"
+
+msgid "Open folder"
+msgstr "Abrir pasta"
+
+msgid "No recordings yet"
+msgstr "Nenhuma gravação ainda"
+
+msgid "Press {} in a game and it will appear here."
+msgstr "Aperte {} em um jogo e ela aparece aqui."
+
+msgid "Replay"
+msgstr "Replay"
+
+msgid "Play"
+msgstr "Assistir"
+
+msgid "Show"
+msgstr "Mostrar"
+
+msgid "Delete"
+msgstr "Excluir"
+
+msgid "Press the new shortcut…"
+msgstr "Aperte o novo atalho…"
+
+msgid "Video"
+msgstr "Vídeo"
+
+msgid "Resolution"
+msgstr "Resolução"
+
+msgid "Never enlarges the original image"
+msgstr "Nunca amplia a imagem original"
+
+msgid "Same as the game"
+msgstr "Igual ao jogo"
+
+msgid "Frames per second"
+msgstr "Quadros por segundo"
+
+msgid "Codec"
+msgstr "Codec"
+
+msgid "H.264 plays anywhere. HEVC and AV1 make smaller files, but some editors do not open them."
+msgstr "H.264 abre em qualquer lugar. HEVC e AV1 geram arquivos menores, mas alguns editores não abrem."
+
+msgid "Automatic"
+msgstr "Automático"
+
+msgid "Empty: calculated from the quality"
+msgstr "Vazio: calculado pela qualidade"
+
+msgid "Capture method"
+msgstr "Método de captura"
+
+msgid "Automatic: the whole screen for fullscreen games, the window for the others"
+msgstr "Automático: a tela para jogos em tela cheia, a janela para os outros"
+
+msgid "Encode with the processor"
+msgstr "Codificar com o processador"
+
+msgid "Costs game performance. Use only if the graphics card fails."
+msgstr "Tira desempenho do jogo. Use só se a placa de vídeo falhar."
+
+msgid "Show the mouse cursor"
+msgstr "Mostrar o cursor do mouse"
+
+msgid "Encoders found"
+msgstr "Encoders encontrados"
+
+msgid "Sound"
+msgstr "Som"
+
+msgid "PC volume"
+msgstr "Volume do PC"
+
+msgid "Microphone volume"
+msgstr "Volume do microfone"
+
+msgid "Separate tracks"
+msgstr "Faixas separadas"
+
+msgid "Besides the mix, saves game and microphone on their own tracks"
+msgstr "Além da mixagem, salva jogo e microfone em faixas próprias"
+
+msgid "Shortcuts"
+msgstr "Atalhos"
+
+msgid "Record and stop"
+msgstr "Gravar e parar"
+
+msgid "Pause and resume"
+msgstr "Pausar e continuar"
+
+msgid "General"
+msgstr "Geral"
+
+msgid "Recordings folder"
+msgstr "Pasta das gravações"
+
+msgid "Change"
+msgstr "Trocar"
+
+msgid "Record automatically"
+msgstr "Gravar automaticamente"
+
+msgid "Starts when a fullscreen game opens and stops when it closes"
+msgstr "Começa quando um jogo em tela cheia abre e para quando ele fecha"
+
+msgid "Sound cues"
+msgstr "Avisos sonoros"
+
+msgid "A short tone when recording starts, stops or a replay is saved"
+msgstr "Um toque curto ao começar, ao parar e ao salvar um replay"
+
+msgid "Open with Windows"
+msgstr "Abrir com o Windows"
+
+msgid "Stays in the notification area"
+msgstr "Fica na área de notificação"
+
+msgid "Language"
+msgstr "Idioma"
+
+msgid "Lume works offline. It has no account and sends nothing to anyone."
+msgstr "O Lume funciona sem internet. Não tem conta e não envia nada a ninguém."
+
+msgid "Settings"
+msgstr "Ajustes"
+
+msgid "Lume: recording"
+msgstr "Lume: gravando"
+
+msgid "Lume: paused"
+msgstr "Lume: pausado"
+
+msgid "Lume: replay on"
+msgstr "Lume: replay ligado"
+
+msgid "Open Lume"
+msgstr "Abrir o Lume"
+
+msgid "Quit"
+msgstr "Sair"
+
+msgid "The game in front"
+msgstr "O jogo à frente"
+
+msgid "Screen"
+msgstr "Tela"
+
+msgid "Windows default"
+msgstr "Padrão do Windows"
+
+msgid "graphics card"
+msgstr "placa de vídeo"
+
+msgid "processor"
+msgstr "processador"
+
+msgid "Could not save the replay."
+msgstr "Não deu para salvar o replay."
+
+msgid "The PC went to sleep. The recording was saved up to that point."
+msgstr "O PC dormiu. A gravação foi salva até ali."
+
+msgid "The graphics driver restarted. The recording was saved up to that point."
+msgstr "O driver de vídeo reiniciou. A gravação foi salva até ali."
+
+msgid "not available now"
+msgstr "indisponível agora"
+
+msgid "Above this, the oldest Lume recordings go to the Recycle Bin. Drives without one delete them for good."
+msgstr "Acima disso, as gravações mais antigas do Lume vão para a Lixeira. Em unidades sem Lixeira, elas são apagadas de vez."
+
+msgid "Accent color"
+msgstr "Cor de destaque"
+
+msgid "Advanced"
+msgstr "Avançado"
+
+msgid "Any value from 10 to 240"
+msgstr "Qualquer valor de 10 a 240"
+
+msgid "Any value from 240 to 4320. 0 follows the game."
+msgstr "Qualquer valor de 240 a 4320. 0 acompanha o jogo."
+
+msgid "Audio quality"
+msgstr "Qualidade do áudio"
+
+msgid "Automatic goes ahead of the game only when the graphics card does the work"
+msgstr "O automático só passa na frente do jogo quando a placa de vídeo faz o trabalho"
+
+msgid "Bitrate"
+msgstr "Taxa de bits"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Click a shortcut and press the new keys. Delete removes it, Esc cancels."
+msgstr "Clique em um atalho e aperte as teclas novas. Delete remove, Esc cancela."
+
+msgid "Comfortable"
+msgstr "Com folga"
+
+msgid "Constant"
+msgstr "Constante"
+
+msgid "Could not save the profile:"
+msgstr "Não deu para salvar o perfil:"
+
+msgid "Could not test this PC:"
+msgstr "Não deu para testar este PC:"
+
+msgid "Countdown"
+msgstr "Contagem regressiva"
+
+msgid "Delete profile"
+msgstr "Apagar perfil"
+
+msgid "Effort"
+msgstr "Esforço"
+
+msgid "Encoder"
+msgstr "Codificador"
+
+msgid "Exact frame rate"
+msgstr "Taxa de quadros exata"
+
+msgid "Exact height"
+msgstr "Altura exata"
+
+msgid "Fast"
+msgstr "Rápido"
+
+msgid "File name"
+msgstr "Nome do arquivo"
+
+msgid "Files"
+msgstr "Arquivos"
+
+msgid "Fixed quality"
+msgstr "Qualidade fixa"
+
+msgid "Frame timing"
+msgstr "Ritmo dos quadros"
+
+msgid "Game fps"
+msgstr "Fps do jogo"
+
+msgid "H.264 profile"
+msgstr "Perfil do H.264"
+
+msgid "Heavy"
+msgstr "Pesado"
+
+msgid "High"
+msgstr "Alta"
+
+msgid "High makes the smallest files. Use the others only for very old players."
+msgstr "High gera os menores arquivos. Use os outros só para players muito antigos."
+
+msgid "Higher looks better and takes more space"
+msgstr "Maior fica mais bonito e ocupa mais espaço"
+
+msgid "If it fills up, the replay gets shorter instead of using more memory"
+msgstr "Se encher, o replay fica mais curto em vez de usar mais memória"
+
+msgid "Keep a full set of settings for each game and switch in one click"
+msgstr "Guarde um conjunto de ajustes para cada jogo e troque em um clique"
+
+msgid "Keeps the last moments in memory, without writing to the disk"
+msgstr "Guarda os últimos momentos na memória, sem escrever no disco"
+
+msgid "Keyframe interval"
+msgstr "Intervalo de quadros-chave"
+
+msgid "Kilobits per second for each track"
+msgstr "Kilobits por segundo em cada faixa"
+
+msgid "Light"
+msgstr "Leve"
+
+msgid "Longer makes smaller files, but editing and seeking are less precise"
+msgstr "Maior gera arquivos menores, mas editar e avançar fica menos preciso"
+
+msgid "Low"
+msgstr "Baixa"
+
+msgid "Lume CPU"
+msgstr "CPU do Lume"
+
+msgid "Medium"
+msgstr "Média"
+
+msgid "Memory"
+msgstr "Memória"
+
+msgid "Memory limit"
+msgstr "Limite de memória"
+
+msgid "Microphone back on"
+msgstr "Microfone ligado de novo"
+
+msgid "Microphone muted"
+msgstr "Microfone mudo"
+
+msgid "More effort improves the image a little and costs performance"
+msgstr "Mais esforço melhora um pouco a imagem e custa desempenho"
+
+msgid "Mute"
+msgstr "Silenciar"
+
+msgid "Mute the microphone"
+msgstr "Silenciar o microfone"
+
+msgid "Name of the new profile"
+msgstr "Nome do novo perfil"
+
+msgid "No limit"
+msgstr "Sem limite"
+
+msgid "Noise gate"
+msgstr "Porta de ruído"
+
+msgid "None"
+msgstr "Nenhum"
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "One folder per game"
+msgstr "Uma pasta por jogo"
+
+msgid "Profile name"
+msgstr "Nome do perfil"
+
+msgid "Profiles"
+msgstr "Perfis"
+
+msgid "Quality level"
+msgstr "Nível de qualidade"
+
+msgid "Rate control"
+msgstr "Controle de taxa"
+
+msgid "Record the microphone"
+msgstr "Gravar o microfone"
+
+msgid "Recorder priority"
+msgstr "Prioridade do gravador"
+
+msgid "Records a test scene in memory for a few seconds in each format and measures how much of this PC it takes. Close your games first."
+msgstr "Grava uma cena de teste na memória por alguns segundos em cada formato e mede quanto do PC isso usa. Feche os jogos antes."
+
+msgid "Silences keyboard and fan noise while you are not speaking"
+msgstr "Cala o teclado e a ventoinha enquanto você não fala"
+
+msgid "Space limit"
+msgstr "Limite de espaço"
+
+msgid "Space limit reached. Oldest recordings sent to the Recycle Bin:"
+msgstr "Limite de espaço atingido. Gravações antigas enviadas para a Lixeira:"
+
+msgid "Split the recording"
+msgstr "Dividir a gravação"
+
+msgid "Starts a new file at each interval, with nothing lost in between"
+msgstr "Começa um arquivo novo a cada intervalo, sem perder nada entre eles"
+
+msgid "Stop when the disk has less than"
+msgstr "Parar quando o disco tiver menos de"
+
+msgid "Strong"
+msgstr "Forte"
+
+msgid "Test this PC"
+msgstr "Testar este PC"
+
+msgid "Testing…"
+msgstr "Testando…"
+
+msgid "The microphone is not being recorded now."
+msgstr "O microfone não está sendo gravado agora."
+
+msgid "The test has no game running, so a heavy game leaves less room than shown here."
+msgstr "O teste roda sem jogo aberto. Um jogo pesado deixa menos folga do que aparece aqui."
+
+msgid "This PC"
+msgstr "Este PC"
+
+msgid "This PC has no compatible video encoder on the graphics card. Recording with the processor. Settings, This PC, finds the best format for it."
+msgstr "Este PC não tem codificador de vídeo compatível na placa. Gravando com o processador. Em Ajustes, Este PC, você descobre o melhor formato."
+
+msgid "Time to get back to the game before recording starts"
+msgstr "Tempo de voltar ao jogo antes de a gravação começar"
+
+msgid "Unmute"
+msgstr "Reativar"
+
+msgid "Use {}"
+msgstr "Usar {}"
+
+msgid "Variable"
+msgstr "Variável"
+
+msgid "Variable skips repeated frames and saves processor. Constant suits older video editors."
+msgstr "O variável pula quadros repetidos e poupa o processador. O constante serve melhor a editores antigos."
+
+msgid "Variable spends less on still scenes. Fixed quality lets the size grow with the scene."
+msgstr "A variável gasta menos em cenas paradas. Na qualidade fixa, o tamanho cresce com a cena."
+
+msgid "Video bitrate"
+msgstr "Taxa do vídeo"
+
+msgid "You can use"
+msgstr "Você pode usar"
+
+msgid "Save profile"
+msgstr "Salvar perfil"
