@@ -2,7 +2,7 @@
 
 Gravador de tela e jogos, leve, sem anúncio e sem conexão com a internet. Android 10 ou mais novo.
 
-Grava a tela com o som do jogo (e o microfone, se você quiser), guarda os últimos segundos para salvar depois (replay) e deixa os vídeos em `Movies/Lume`, visíveis na galeria. Tudo se controla pela notificação ou pelo bloco das configurações rápidas, sem sair do jogo.
+Grava a tela com o som do jogo (e o microfone, se você quiser), guarda os últimos segundos para salvar depois (replay) e deixa os vídeos em `Movies/Lume`, visíveis na galeria. Tudo se controla pela notificação ou pelos blocos das configurações rápidas, sem sair do jogo: o bloco Lume grava e para; o Lume Replay liga só o replay, sem gravar, e depois salva.
 
 <p><img src="docs/telas/gravar-ocioso.png" width="240" alt="Tela Gravar parada"> <img src="docs/telas/gravando.png" width="240" alt="Gravando"> <img src="docs/telas/gravacoes.png" width="240" alt="Lista de gravações"></p>
 <sup>Telas com dados de exemplo.</sup>
@@ -53,7 +53,7 @@ De ponta a ponta, com um emulador ou celular ligado por USB, em inglês. **Desin
 
 ```
 python3 e2e/e2e.py --app app/build/outputs/apk/release/app-release.apk --probe probe/build/outputs/apk/debug/probe-debug.apk
-python3 e2e/e2e.py ... --so replay,girar     # só alguns: gravar pausar replay girar bloquear sistema matar bloco
+python3 e2e/e2e.py ... --so replay,girar     # só alguns: gravar pausar replay girar bloquear sistema matar bloco bloco-replay
 ```
 
 O resultado, os vídeos e, nas falhas, a foto da tela e os registros ficam em `e2e-saida`. Na CI, são os artefatos `e2e-android-29` e `e2e-android-36`.

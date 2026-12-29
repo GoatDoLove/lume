@@ -25,7 +25,8 @@ component Notice inherits Rectangle {
         if c == "finish_failed" { return @tr("The file was not closed properly, but it should still play."); }
         if c == "empty_recording" { return @tr("Stopped before the first frame. Nothing was saved."); }
         if c == "replay_off" || c == "replay_empty" { return @tr("There is nothing in the replay yet."); }
-        if c == "replay_waiting" { return @tr("Replay is on, but no game is open yet."); }
+        if c == "replay_on" { return @tr("Replay on. Press {} to save.", App.cfg.hotkey-replay); }
+        if c == "replay_stopped" { return @tr("Replay turned off"); }
         if c == "no_frames" { return @tr("The game sent no image. Switch it to borderless window and try again."); }
         if c == "hotkey_busy" { return @tr("Another program already uses this shortcut:"); }
         if c == "media_foundation" { return @tr("Windows is missing its media components. Install the Media Feature Pack."); }
@@ -155,9 +156,8 @@ component Scene inherits Rectangle {
                 text: App.phase == Phase.paused ? @tr("Resume") : @tr("Pause");
                 clicked => { App.toggle-pause(); }
             }
-            if App.cfg.replay: Button {
-                text: App.watching && App.replay-ready != "" && root.width > 480px ? @tr("Save last {}", App.replay-ready) : @tr("Save replay");
-                enabled: App.watching;
+            if App.watching || App.phase == Phase.idle: Button {
+                text: !App.watching ? @tr("Replay only") : App.replay-ready != "" && root.width > 480px ? @tr("Save last {}", App.replay-ready) : @tr("Save replay");
                 clicked => { App.save-replay(); }
             }
         }
@@ -234,7 +234,7 @@ component Quick inherits ScrollView {
         Row {
             control: 46px;
             title: @tr("Instant replay");
-            hint: @tr("Keeps the last moments in memory. Press {} to save them.", App.cfg.hotkey-replay);
+            hint: @tr("Keeps the last moments in memory. In the game, {} turns it on and then saves.", App.cfg.hotkey-replay);
             Toggle { label: @tr("Instant replay"); on: App.cfg.replay; clicked => { App.cfg.replay = !App.cfg.replay; App.edited(); } }
         }
         if App.cfg.replay: Pick { name: @tr("Replay length"); options: App.lengths; current: App.cfg.replay-len; picked(i) => { App.cfg.replay-len = i; App.edited(); } }
@@ -409,7 +409,7 @@ component Settings inherits HorizontalLayout {
         title: @tr("Shortcuts");
             Row { title: @tr("Record and stop"); HotkeyBox { index: 1; name: @tr("Record and stop"); value: App.cfg.hotkey-record; } }
             Row { title: @tr("Pause and resume"); HotkeyBox { index: 2; name: @tr("Pause and resume"); value: App.cfg.hotkey-pause; } }
-            Row { title: @tr("Save replay"); HotkeyBox { index: 3; name: @tr("Save replay"); value: App.cfg.hotkey-replay; } }
+            Row { title: @tr("Turn on and save replay"); hint: @tr("The first press turns replay on, without recording. The next ones save."); HotkeyBox { index: 3; name: @tr("Turn on and save replay"); value: App.cfg.hotkey-replay; } }
             Row { title: @tr("Mute the microphone"); HotkeyBox { index: 4; name: @tr("Mute the microphone"); value: App.cfg.hotkey-mic; } }
             Text { text: @tr("Click a shortcut and press the new keys. Delete removes it, Esc cancels."); color: Theme.soft; font-size: 13px; wrap: word-wrap; }
     }
@@ -530,6 +530,7 @@ export component Tray inherits SystemTrayIcon {
     callback toggle-record();
     callback toggle-pause();
     callback save-replay();
+    callback stop-replay();
     callback quit();
     // Cada estado tem uma forma própria, não só uma cor.
     icon: root.phase == Phase.recording ? @image-url("../../../brand/bandeja-gravando.svg")
@@ -543,7 +544,8 @@ export component Tray inherits SystemTrayIcon {
         MenuSeparator {}
         MenuItem { title: root.phase == Phase.idle ? @tr("Record") : @tr("Stop recording"); activated => { root.toggle-record(); } }
         if root.phase == Phase.recording || root.phase == Phase.paused: MenuItem { title: root.phase == Phase.paused ? @tr("Resume") : @tr("Pause"); activated => { root.toggle-pause(); } }
-        if root.replay: MenuItem { title: @tr("Save replay"); enabled: root.watching; activated => { root.save-replay(); } }
+        if root.watching || root.phase == Phase.idle: MenuItem { title: root.watching ? @tr("Save replay") : @tr("Turn on replay only"); activated => { root.save-replay(); } }
+        if root.replay: MenuItem { title: @tr("Turn off replay"); activated => { root.stop-replay(); } }
         MenuSeparator {}
         MenuItem { title: @tr("Quit"); activated => { root.quit(); } }
     }

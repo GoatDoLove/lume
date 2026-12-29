@@ -109,7 +109,7 @@ class Fake(Device):
         self.reset()
 
     def reset(self):
-        self.replay = self.scrolled = False
+        self.replay = self.scrolled = self.only = False
         self.front, self.dialog, self.shade = "", "", False
         self.rec, self.session, self.text = "", False, ""
         self.start = self.paused = self.pause_at = 0
@@ -131,7 +131,7 @@ class Fake(Device):
             self.rec = "Recording"
             self.paused += 0 if self.fault == "pause" else self.clock.t - self.pause_at
         elif action == "Save last 30 s":
-            self.save(30)
+            self.save(min(30, self.clock.t - self.start))
         elif action == "Stop":
             self.finish("")
             self.session = self.replay
@@ -193,6 +193,8 @@ class Fake(Device):
                     self.finish("Android or another app stopped the capture.")
                 elif self.fault != "never starts":
                     self.act("Start")
+                    if self.only:
+                        self.rec, self.replay, self.only = "Recording" if self.fault == "records" else "", True, False
         elif name == "Expand":
             self.shade = "open"
         elif hit.checkable or name == "Instant replay":
@@ -222,7 +224,12 @@ class Fake(Device):
         if has("collapse"):
             self.shade = False
         if has("click-tile"):
-            if self.rec:
+            if device.REPLAY_TILE in command:
+                if self.session:
+                    self.act("Save last 30 s")
+                else:
+                    self.only, self.dialog = True, "single"
+            elif self.rec:
                 self.finish("")
             else:
                 self.dialog = "single"
@@ -297,7 +304,7 @@ class Scenarios(unittest.TestCase):
         self.assertRegex(out, r"passou  bloquear")
         self.assertRegex(out, r"FALHOU  pausar")
         for names, fault, words in (("gravar", "never starts", "a captura não começou"), ("bloquear", "no reason", "o motivo"),
-                                    ("gravar", "crash", "o app travou: java.lang.IllegalStateException"), ("gravar", "mute", "SEM SOM DO JOGO")):
+                                    ("gravar", "crash", "o app travou: java.lang.IllegalStateException"), ("gravar", "mute", "SEM SOM DO JOGO"), ("bloco-replay", "records", "nada está sendo gravado")):
             with self.subTest(fault=fault):
                 code, out = self.go(names, fault)
                 self.assertEqual(code, 1)

@@ -8,7 +8,7 @@ APAGA o Lume instalado no aparelho e os ajustes dele (os vídeos ficam). Não si
 import argparse, json, os, re, shutil, sys, time, traceback
 
 import analyze
-from device import APP, PROBE, REASON, TILE, Device, Failure, find
+from device import APP, PROBE, REASON, REPLAY_TILE, TILE, Device, Failure, find
 
 SCENARIOS = {}
 SYNC_MS = (-150, 250)  # folga de emulador; o número medido é sempre impresso
@@ -387,6 +387,36 @@ def tile(r):
         r.video(v, end - last - SLACK, end - first + SLACK)
     finally:
         d.sh(f"cmd statusbar remove-tile {TILE}")
+
+
+@scenario("bloco-replay")
+def replay_tile(r):
+    """Liga só o replay pelo bloco, sem gravar nada, e salva pelo mesmo bloco."""
+    d = r.d
+    before = d.gallery()
+    d.sh(f"cmd statusbar add-tile {REPLAY_TILE}")
+    try:
+        d.open_probe("portrait")
+        d.sh("cmd statusbar expand-settings")
+        time.sleep(1.5)
+        d.sh(f"cmd statusbar click-tile {REPLAY_TILE}")
+        accepted = d.answer_dialogs(lambda: d.has_action("save_replay"))
+        r.check(accepted is not None and not d.has_action("pause"), "o replay ligou e nada está sendo gravado")
+        d.sh("cmd statusbar collapse")
+        r.play("portrait", 8)
+        d.sh("cmd statusbar expand-settings")
+        time.sleep(1.5)
+        r.picture("bloco-replay")
+        d.sh(f"cmd statusbar click-tile {REPLAY_TILE}")
+        (clip, *more) = r.saved(before)
+        d.sh("cmd statusbar collapse")
+        r.check(not more and d.service_alive(), "só o replay foi salvo, e ele continua ligado")
+        r.video(clip, 6, now() - accepted + SLACK, "replay")
+        d.tap_notification("end")
+        r.closed()
+        r.check(len(d.gallery()) == len(before) + 1, "encerrar não deixa outro vídeo")
+    finally:
+        d.sh(f"cmd statusbar remove-tile {REPLAY_TILE}")
 
 
 def builtin(d, folder):

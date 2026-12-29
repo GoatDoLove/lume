@@ -179,7 +179,7 @@ private fun Hero(ui: RecordUi, actions: RecordActions, mark: Dp) {
     ) {
         if (state == RecorderState.Idle) {
             LumeButton(stringResource(R.string.record_start), start, primary = true)
-            if (ui.settings.replay) LumeButton(stringResource(R.string.record_replay_only), { actions.start(false, true) })
+            LumeButton(stringResource(R.string.record_replay_only), { actions.start(false, true) })
         }
         if (state is RecorderState.Starting) LumeButton(stringResource(R.string.record_cancel), { actions.send(Event.End) })
         if (live) {

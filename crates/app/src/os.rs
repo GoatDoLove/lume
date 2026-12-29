@@ -157,6 +157,11 @@ mod win {
                 && AppInstance::GetActivatedEventArgs().and_then(|a| a.Kind()).is_ok_and(|k| k == ActivationKind::StartupTask)
     }
 
+    /// A janela que o usuário está usando, fora as do Lume e do próprio Windows.
+    pub fn front_window() -> Option<isize> {
+        lume_rec::sys::windows().first().map(|h| h.0 as isize)
+    }
+
     pub fn autostart(on: bool) {
         if packaged() {
             // Em outra thread: a resposta não pode ser esperada na da interface.
@@ -184,8 +189,8 @@ mod win {
 
     /// Dois tons curtos, gerados aqui: subindo ao começar, descendo ao parar.
     pub fn cue(c: Cue) {
-        static WAVS: OnceLock<[Vec<u8>; 4]> = OnceLock::new();
-        let all = WAVS.get_or_init(|| [tone(&[660.0, 880.0]), tone(&[880.0, 587.0]), tone(&[988.0, 1319.0]), tone(&[523.0])]);
+        static WAVS: OnceLock<[Vec<u8>; 5]> = OnceLock::new();
+        let all = WAVS.get_or_init(|| [tone(&[660.0, 880.0]), tone(&[880.0, 587.0]), tone(&[988.0, 1319.0]), tone(&[523.0]), tone(&[523.0, 784.0])]);
         let wav = &all[c as usize];
         let _ = unsafe { PlaySoundW(PCWSTR(wav.as_ptr() as _), None, SND_MEMORY | SND_ASYNC | SND_NODEFAULT) };
     }
@@ -319,6 +324,9 @@ mod other {
         None
     }
     pub fn autostart(_: bool) {}
+    pub fn front_window() -> Option<isize> {
+        None
+    }
     pub fn at_startup() -> bool {
         std::env::args().any(|a| a == "--tray")
     }

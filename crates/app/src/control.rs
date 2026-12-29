@@ -21,6 +21,8 @@ pub enum Cue {
     Stop,
     Replay,
     Count,
+    /// O replay ligou.
+    Watch,
 }
 
 /// O que o controlador pede ao mundo de fora.
@@ -68,6 +70,8 @@ pub struct Controller {
     pub file: Option<String>,
     /// Segundos que faltam na contagem.
     pub count: u32,
+    /// O usuário mandou ligar o replay e ainda não ouviu que ligou.
+    asked: bool,
 }
 
 impl Controller {
@@ -154,13 +158,45 @@ impl Controller {
         }
     }
 
-    pub fn save_replay(&mut self) -> Vec<Effect> {
+    /// Um botão só: desligado, liga o replay sem gravar; ligado, salva. `front` é a janela à frente
+    /// agora, em tela cheia ou não.
+    pub fn save_replay(&mut self, front: Option<isize>) -> Vec<Effect> {
         if self.watching() {
-            vec![Effect::Send(Command::SaveReplay)]
-        } else {
-            let code = if self.cfg.replay_secs > 0 { "replay_waiting" } else { "replay_off" };
-            vec![notice(code, "", true)]
+            return vec![Effect::Send(Command::SaveReplay)];
         }
+        if self.session.as_ref().is_some_and(|s| s.replay && !s.closing) {
+            // Ainda abrindo.
+            return vec![];
+        }
+        if self.phase != Phase::Idle {
+            return vec![notice("replay_off", "", true)];
+        }
+        let mut out = vec![];
+        self.close(&mut out);
+        if self.cfg.replay_secs == 0 {
+            self.cfg.replay_secs = self.cfg.replay_last.max(15);
+            out.push(Effect::Config);
+        }
+        self.cooldown = 0;
+        // Com a janela conhecida, o replay acompanha o jogador se ele trocar de jogo.
+        let target = match (self.cfg.target, front) {
+            (Target::Foreground, Some(h)) => Target::Window(h),
+            (t, _) => t,
+        };
+        self.open(target, &mut out);
+        self.asked = true;
+        out
+    }
+
+    /// Desliga o replay. Se há uma gravação, ela segue até o usuário parar.
+    pub fn stop_replay(&mut self) -> Vec<Effect> {
+        let mut out = vec![];
+        self.configure(Config { replay_secs: 0, ..self.cfg.clone() });
+        if self.phase == Phase::Idle {
+            self.close(&mut out);
+        }
+        out.extend([Effect::Config, notice("replay_stopped", "", false)]);
+        out
     }
 
     pub fn configure(&mut self, cfg: Config) {
@@ -230,6 +266,9 @@ impl Controller {
                 self.session.as_mut().unwrap().ready = true;
                 self.subject = target;
                 self.engine = format!("{width}×{height} · {fps} fps · {encoder} · {backend}");
+                if std::mem::take(&mut self.asked) {
+                    out.extend([notice("replay_on", "", false), Effect::Cue(Cue::Watch)]);
+                }
             }
             Event::Recording { path } => {
                 self.file = Some(path);
@@ -329,6 +368,7 @@ impl Controller {
     }
 
     fn over(&mut self) {
+        self.asked = false;
         self.session = None;
         self.elsewhere = 0;
         self.file = None;
@@ -401,11 +441,10 @@ mod tests {
     fn replay_waits_for_a_game_and_survives_recording() {
         let mut c = ctl(|c| c.replay_secs = 30);
         assert!(c.tick(None).is_empty());
-        assert!(matches!(&c.save_replay()[0], Effect::Notice { code, .. } if code == "replay_waiting"));
         assert_eq!(spawned(&c.tick(Some(7))), Some(Target::Window(7)));
         assert!(!c.watching());
         c.event(1, ready());
-        assert!(c.watching() && sent(&c.save_replay(), Command::SaveReplay));
+        assert!(c.watching() && sent(&c.save_replay(None), Command::SaveReplay));
         assert!(spawned(&c.toggle_record()).is_none(), "grava com o mesmo processo");
         c.event(1, rec());
         c.event(1, saved(true, 0));
@@ -415,6 +454,56 @@ mod tests {
         assert!(c.watching());
         assert!(c.event(1, Event::Fatal { code: "window_closed".into(), detail: "".into() }).is_empty());
         assert_eq!(spawned(&c.tick(Some(8))), Some(Target::Window(8)));
+    }
+
+    #[test]
+    fn replay_turns_on_without_recording_and_without_a_fullscreen_game() {
+        let mut c = ctl(|_| {});
+        let e = c.save_replay(Some(5));
+        assert_eq!(spawned(&e), Some(Target::Window(5)));
+        assert!(e.contains(&Effect::Config) && c.cfg.replay_secs == 30 && !sent(&e, Command::Record));
+        assert!(c.save_replay(Some(5)).is_empty(), "o segundo toque, ainda abrindo, não abre outro");
+        assert!(c.event(1, ready()).contains(&Effect::Cue(Cue::Watch)), "avisa quando ligou de verdade");
+        assert_eq!((c.phase, c.watching()), (Phase::Idle, true));
+        assert!((0..9).all(|_| c.tick(None).is_empty()), "uma janela comum não derruba o replay");
+        assert!(sent(&c.save_replay(Some(5)), Command::SaveReplay));
+        let e: Vec<_> = (0..3).flat_map(|_| c.tick(Some(8))).collect();
+        assert!(sent(&e, Command::Quit), "segue o jogador para um jogo em tela cheia");
+        c.exited(1);
+        assert_eq!(spawned(&c.tick(Some(8))), Some(Target::Window(8)));
+        assert!(!c.event(2, ready()).contains(&Effect::Cue(Cue::Watch)), "ligou sozinho: sem som");
+        let e = c.stop_replay();
+        assert!(sent(&e, Command::Quit) && e.contains(&Effect::Config) && c.cfg.replay_secs == 0);
+        c.exited(2);
+        assert!(c.tick(Some(8)).is_empty() && !c.busy(), "desligado fica desligado");
+    }
+
+    #[test]
+    fn replay_that_is_waiting_starts_when_asked() {
+        let mut c = ctl(|c| c.replay_secs = 60);
+        assert!(c.tick(None).is_empty());
+        let e = c.save_replay(None);
+        assert_eq!(spawned(&e), Some(Target::Foreground));
+        assert!(!e.contains(&Effect::Config) && c.cfg.replay_secs == 60);
+        c.event(1, Event::Fatal { code: "engine".into(), detail: "".into() });
+        assert!(spawned(&c.save_replay(Some(5))).is_some(), "depois de uma falha, o pedido do usuário tenta de novo");
+    }
+
+    #[test]
+    fn turning_replay_off_does_not_touch_the_recording() {
+        let mut c = ctl(|_| {});
+        c.toggle_record();
+        c.event(1, ready());
+        c.event(1, rec());
+        assert!(matches!(&c.save_replay(Some(5))[..], [Effect::Notice { code, .. }] if code == "replay_off"));
+        let mut c = ctl(|c| c.replay_secs = 30);
+        c.toggle_record();
+        c.event(1, ready());
+        c.event(1, rec());
+        assert!(!sent(&c.stop_replay(), Command::Quit) && c.phase == Phase::Recording);
+        c.toggle_record();
+        c.event(1, saved(false, 0));
+        assert!(sent(&c.tick(None), Command::Quit));
     }
 
     #[test]

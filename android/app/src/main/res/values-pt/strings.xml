@@ -130,11 +130,11 @@
     <string name="mic_volume">Volume do microfone</string>
     <string name="percent">%1$d%%</string>
     <string name="replay_memory_hint">Usa memória enquanto a sessão está aberta. Se faltar, o replay fica mais curto.</string>
-    <string name="tile_text">Com o bloco do Lume no painel rápido, você começa e para sem sair do jogo.</string>
-    <string name="tile_add">Adicionar bloco rápido</string>
-    <string name="tile_added">O bloco está no seu painel rápido.</string>
-    <string name="tile_not_added">O bloco não foi adicionado.</string>
-    <string name="tile_manual">Abra o painel rápido, toque em editar e arraste o bloco do Lume para cima.</string>
+    <string name="tile_text">Dois blocos para o painel rápido: o Lume grava e para, o Lume Replay liga só o replay, sem gravar, e depois salva.</string>
+    <string name="tile_add">Adicionar blocos rápidos</string>
+    <string name="tile_added">Os blocos estão no seu painel rápido.</string>
+    <string name="tile_not_added">Ficou bloco de fora.</string>
+    <string name="tile_manual">Abra o painel rápido, toque em editar e arraste os blocos Lume e Lume Replay para cima.</string>
     <string name="limit_protected">Apps protegidos, como os de banco e de filmes, aparecem pretos.</string>
     <string name="limit_game_audio">Alguns jogos bloqueiam a gravação do som.</string>
     <string name="limit_voice_chat">A voz dos colegas no chat de voz não é gravada.</string>
@@ -189,6 +189,10 @@
     <string name="tile_paused">Pausado, toque para parar</string>
     <string name="tile_replay">Replay ligado, toque para gravar</string>
     <string name="tile_busy">Um momento</string>
+    <string name="replay_tile">Lume Replay</string>
+    <string name="replay_tile_idle">Toque para ligar</string>
+    <string name="replay_tile_save">Ligado, toque para salvar</string>
+    <string name="replay_tile_off">Desligado nesta gravação</string>
 
     <!-- Plurais -->
     <plurals name="notice_recovered">

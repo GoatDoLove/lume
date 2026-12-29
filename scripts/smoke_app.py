@@ -129,6 +129,22 @@ f = files()
 check(len(f) == 1 and "Jogo Falso" in f[0] and os.path.getsize(f[0]) > 20000, f"arquivo {f}")
 p.kill(); time.sleep(1)
 
+print("== Só o replay, sem gravar e sem janela", flush=True)
+p = launch("--tray")
+check("lume-rec" not in procs(), "o replay começa desligado")
+key(0x79)  # Alt+F10
+check(until(lambda: "lume-rec" in procs()), "Alt+F10 ligou o replay")
+time.sleep(5)
+check(len(files()) == 1 and not windows(), "nada foi gravado e nenhuma janela abriu")
+key(0x79)
+check(until(lambda: len(files()) == 2) and any("Replay" in x for x in files()), "Alt+F10 de novo salvou o replay")
+check("lume-rec" in procs(), "o replay continua ligado")
+p.kill()
+check(until(lambda: "lume-rec" not in procs()), "gravador saiu com o app")
+for x in files():
+    if "Replay" in x:
+        os.remove(x)
+
 print("== Replay e gravação automática", flush=True)
 p = launch("--tray", replay_secs=15, auto_record=True)
 check(until(lambda: len(files()) == 2), "gravou sozinho ao ver o jogo")

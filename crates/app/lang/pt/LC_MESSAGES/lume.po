@@ -39,8 +39,8 @@ msgstr "Parou antes do primeiro quadro. Nada foi salvo."
 msgid "There is nothing in the replay yet."
 msgstr "Ainda não há nada no replay."
 
-msgid "Replay is on, but no game is open yet."
-msgstr "O replay está ligado, mas nenhum jogo está aberto."
+msgid "Replay on. Press {} to save."
+msgstr "Replay ligado. Aperte {} para salvar."
 
 msgid "The game sent no image. Switch it to borderless window and try again."
 msgstr "O jogo não enviou imagem. Mude para janela sem bordas e tente de novo."
@@ -141,8 +141,8 @@ msgstr "Também fica em uma faixa própria, para editar"
 msgid "Instant replay"
 msgstr "Replay instantâneo"
 
-msgid "Keeps the last moments in memory. Press {} to save them."
-msgstr "Guarda os últimos momentos na memória. Aperte {} para salvar."
+msgid "Keeps the last moments in memory. In the game, {} turns it on and then saves."
+msgstr "Guarda os últimos momentos na memória. No jogo, {} liga e depois salva."
 
 msgid "Replay length"
 msgstr "Duração do replay"
@@ -572,3 +572,21 @@ msgstr "Você pode usar"
 
 msgid "Save profile"
 msgstr "Salvar perfil"
+
+msgid "Replay turned off"
+msgstr "Replay desligado"
+
+msgid "Replay only"
+msgstr "Só replay"
+
+msgid "Turn on and save replay"
+msgstr "Ligar e salvar replay"
+
+msgid "The first press turns replay on, without recording. The next ones save."
+msgstr "O primeiro toque liga o replay, sem gravar. Os próximos salvam."
+
+msgid "Turn on replay only"
+msgstr "Ligar só o replay"
+
+msgid "Turn off replay"
+msgstr "Desligar replay"

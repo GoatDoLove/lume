@@ -6,6 +6,7 @@ APP = "io.github.goatdolove.lume"
 PROBE = "io.github.goatdolove.lume.probe"
 MAIN = f"{APP}/lume.app.ui.MainActivity"
 TILE = f"{APP}/lume.app.ui.RecordTile"
+REPLAY_TILE = f"{APP}/lume.app.ui.ReplayTile"
 
 # O que o teste procura na interface do Lume: primeiro o testTag (resource-id), depois texto ou descrição
 # inteiros, em inglês. Mudou a interface, mude só aqui.

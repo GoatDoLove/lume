@@ -372,7 +372,7 @@ pub fn connect(w: &MainWindow) {
     app.on_dismissed(|| with(|m| m.notice = Default::default()));
     app.on_toggle_record(|| with(|m| { let fx = m.ctl.toggle_record(); m.run(fx) }));
     app.on_toggle_pause(|| with(|m| { let fx = m.ctl.toggle_pause(); m.run(fx) }));
-    app.on_save_replay(|| with(|m| { let fx = m.ctl.save_replay(); m.run(fx) }));
+    app.on_save_replay(|| with(Model::save_replay));
     app.on_refresh(|| with(|m| { m.probe(); m.rescan() }));
     app.on_choose_folder(|| {
         let mut now = String::new();

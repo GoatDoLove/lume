@@ -200,17 +200,24 @@ private fun Preferences(onLicenses: () -> Unit) {
                 advanced = it
                 store.advanced = it
             },
-            addTile = { addTile(context) { tile = it } },
+            // Um de cada vez: o sistema só aceita uma pergunta aberta. O que já está no painel não é perguntado de novo.
+            addTile = {
+                addTile(context, RecordTile::class.java, R.string.app_name, R.drawable.ic_stat_idle) { first ->
+                    addTile(context, ReplayTile::class.java, R.string.replay_tile, R.drawable.ic_stat_replay) { second ->
+                        tile = if (first == second) first else TileState.NOT_ADDED
+                    }
+                }
+            },
             openLicenses = onLicenses,
         ),
     )
 }
 
-private fun addTile(context: Context, onResult: (TileState) -> Unit) {
+private fun addTile(context: Context, service: Class<*>, label: Int, icon: Int, onResult: (TileState) -> Unit) {
     if (Build.VERSION.SDK_INT < 33) return
     context.getSystemService(StatusBarManager::class.java).requestAddTileService(
-        ComponentName(context, RecordTile::class.java), context.getString(R.string.app_name),
-        Icon.createWithResource(context, R.drawable.ic_stat_idle), context.mainExecutor,
+        ComponentName(context, service), context.getString(label),
+        Icon.createWithResource(context, icon), context.mainExecutor,
     ) { result ->
         onResult(
             when (result) {

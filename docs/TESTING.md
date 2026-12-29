@@ -41,7 +41,7 @@ A CI não tem estes equipamentos. **Trate como não comprovado:**
 
 1. Instale e abra **Ajustes → Este PC → Testar este PC**. Cada linha diz se o trabalho ficou na *placa de vídeo* ou no *processador*, e quanto sobra.
 2. Abra um jogo, `Alt+F9`, jogue 2 minutos, `Alt+F9`. O vídeo abre, está fluido, com som no lugar?
-3. Ligue o replay, jogue, `Alt+F10`.
+3. Com a janela do Lume fechada e sem gravar nada: no jogo, `Alt+F10` liga o replay (som curto e ícone da bandeja muda), jogue, `Alt+F10` de novo salva. Repita em janela e em tela cheia. Pela bandeja: "Ligar só o replay", "Salvar replay", "Desligar replay".
 4. Repita com o jogo em tela cheia e em janela sem bordas.
 5. Grave 1 hora. O som ainda está sincronizado no final?
 6. Meça como em [PERFORMANCE.md](PERFORMANCE.md).

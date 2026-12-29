@@ -14,7 +14,7 @@ Primeira versão, para Windows e Android.
 - Dividir em partes, modelo de nome, pasta por jogo, limite de espaço, contagem regressiva, perfis, cor de destaque.
 - Painel ao vivo com CPU, memória e taxa do próprio gravador.
 - Som do PC ou só do jogo, microfone, faixas separadas.
-- Replay instantâneo de 15 s a 20 min na memória.
+- Replay instantâneo de 15 s a 20 min na memória. `Alt+F10` ou a bandeja ligam só o replay, sem gravar e sem abrir a janela.
 - Pausar no mesmo arquivo; parar e salvar quando o disco está acabando.
 - MP4 que continua legível se o gravador cair.
 - Atalhos globais, gravação automática, avisos sonoros, bandeja, biblioteca.
@@ -29,7 +29,7 @@ Primeira versão, para Windows e Android.
 ### Android
 - Grava a tela com o som do jogo e o microfone; pausar, parar e salvar pela notificação.
 - Replay de 15 a 60 s, com ou sem gravação junto.
-- Bloco das configurações rápidas; biblioteca com player, compartilhar e excluir.
+- Blocos das configurações rápidas, um para gravar e outro só para o replay; biblioteca com player, compartilhar e excluir.
 - H.264, HEVC e AV1 pelo encoder do aparelho; 30 ou 60 quadros por segundo.
 - Vídeo interrompido é recuperado ao abrir o app.
 - Sem a permissão de internet.

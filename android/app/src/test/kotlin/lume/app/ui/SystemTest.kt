@@ -12,6 +12,7 @@ import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.lang.reflect.Proxy
+import lume.app.R
 import lume.app.Recorder
 import lume.app.SettingsStore
 import lume.app.capture.CaptureService
@@ -190,13 +191,13 @@ class SystemTest {
         assertNull(live.extra(Notification.EXTRA_TEXT))
     }
 
-    @Test fun `bloco mostra o estado e abre o pedido`() {
+    /** Toca no bloco com o gravador parado e devolve o pedido que ele abriu. */
+    private fun request(tile: LumeTile, says: String): Intent {
         prepare(audio = false)
-        val tile = Robolectric.setupService(RecordTile::class.java)
         tile.onStartListening()
         idle()
         assertEquals(Tile.STATE_INACTIVE, tile.qsTile.state)
-        assertEquals("Toque para gravar", tile.qsTile.subtitle)
+        assertEquals(says, tile.qsTile.subtitle)
         // O Robolectric não simula o serviço do painel no Android 14+; este só anota o que foi aberto.
         var opened: PendingIntent? = null
         val panel = Class.forName("android.service.quicksettings.IQSService")
@@ -209,6 +210,24 @@ class SystemTest {
         assertEquals(ConsentActivity::class.java.name, shadowOf(opened).savedIntent.component?.className)
         assertTrue(shadowOf(opened).isImmutable)
         tile.onStopListening()
+        return shadowOf(opened).savedIntent
+    }
+
+    @Test fun `bloco do replay liga sem gravar e depois salva`() {
+        val asked = request(Robolectric.setupService(ReplayTile::class.java), "Toque para ligar")
+        assertFalse(asked.getBooleanExtra(ConsentActivity.EXTRA_RECORD, true))
+        assertTrue("liga mesmo com o replay desligado nos ajustes", asked.getBooleanExtra(ConsentActivity.EXTRA_REPLAY, false))
+        fun look(rec: Rec, replay: Boolean, saving: Boolean = false) = replayTileLook(RecorderState.Active(rec, replay, saving))
+        assertEquals(TileLook(Tile.STATE_ACTIVE, R.drawable.ic_stat_replay, R.string.replay_tile_save), look(Rec.OFF, true))
+        assertEquals(look(Rec.OFF, true), look(Rec.RECORDING, true))
+        assertEquals(Tile.STATE_UNAVAILABLE, look(Rec.OFF, true, saving = true).state)
+        assertEquals(R.string.replay_tile_off, look(Rec.RECORDING, false).text)
+        assertEquals(Tile.STATE_UNAVAILABLE, replayTileLook(RecorderState.Starting(record = false, replay = true)).state)
+    }
+
+    @Test fun `bloco mostra o estado e abre o pedido`() {
+        val asked = request(Robolectric.setupService(RecordTile::class.java), "Toque para gravar")
+        assertTrue(asked.getBooleanExtra(ConsentActivity.EXTRA_RECORD, false))
         assertEquals(Tile.STATE_ACTIVE, tileLook(RecorderState.Active(Rec.PAUSED, false)).state)
         assertEquals(Tile.STATE_INACTIVE, tileLook(RecorderState.Active(Rec.OFF, true)).state)
         assertEquals(Tile.STATE_UNAVAILABLE, tileLook(RecorderState.Stopping).state)

@@ -131,11 +131,11 @@
     <string name="mic_volume">Microphone volume</string>
     <string name="percent">%1$d%%</string>
     <string name="replay_memory_hint">Uses memory while the session is open. If memory is short, the replay gets shorter.</string>
-    <string name="tile_text">With the Lume tile in the quick panel, you start and stop without leaving the game.</string>
-    <string name="tile_add">Add quick tile</string>
-    <string name="tile_added">The tile is in your quick panel.</string>
-    <string name="tile_not_added">The tile was not added.</string>
-    <string name="tile_manual">Open the quick panel, tap edit and drag the Lume tile up.</string>
+    <string name="tile_text">Two tiles for the quick panel: Lume records and stops, Lume Replay turns on replay without recording and then saves it.</string>
+    <string name="tile_add">Add quick tiles</string>
+    <string name="tile_added">The tiles are in your quick panel.</string>
+    <string name="tile_not_added">A tile was left out.</string>
+    <string name="tile_manual">Open the quick panel, tap edit and drag the Lume and Lume Replay tiles up.</string>
     <string name="limit_protected">Protected apps, such as banking and movies, appear black.</string>
     <string name="limit_game_audio">Some games block recording of their sound.</string>
     <string name="limit_voice_chat">The voices of your teammates in voice chat are not recorded.</string>
@@ -190,6 +190,10 @@
     <string name="tile_paused">Paused, tap to stop</string>
     <string name="tile_replay">Replay on, tap to record</string>
     <string name="tile_busy">One moment</string>
+    <string name="replay_tile">Lume Replay</string>
+    <string name="replay_tile_idle">Tap to turn on</string>
+    <string name="replay_tile_save">On, tap to save</string>
+    <string name="replay_tile_off">Off in this recording</string>
 
     <!-- Plurais -->
     <plurals name="notice_recovered">

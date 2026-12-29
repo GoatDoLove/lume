@@ -26,7 +26,7 @@ Windows 10 22H2 ou mais novo, 64 bits. [Baixe](https://github.com/goatdolove/lum
 |---|---|
 | `Alt+F9` | Gravar e parar |
 | `Alt+F8` | Pausar e continuar |
-| `Alt+F10` | Salvar o replay |
+| `Alt+F10` | Ligar só o replay, sem gravar; com ele ligado, salvar |
 
 As gravações ficam em `Vídeos\Lume`. Fechar a janela mantém o programa perto do relógio; para sair, use o menu do ícone.
 

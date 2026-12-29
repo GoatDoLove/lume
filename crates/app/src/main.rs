@@ -89,6 +89,11 @@ impl Model {
         self.wake();
     }
 
+    pub fn save_replay(&mut self) {
+        let fx = self.ctl.save_replay(os::front_window());
+        self.run(fx);
+    }
+
     fn wake(&self) {
         if !self.tick.running() && (self.ctl.busy() || self.unsaved) {
             self.tick.start(TimerMode::Repeated, Duration::from_secs(1), || with(Model::each_second));
@@ -334,16 +339,17 @@ fn main() -> Result<(), slint::PlatformError> {
     tray.on_open(|| with(|m| m.open_window()));
     tray.on_toggle_record(|| with(|m| { let fx = m.ctl.toggle_record(); m.run(fx) }));
     tray.on_toggle_pause(|| with(|m| { let fx = m.ctl.toggle_pause(); m.run(fx) }));
-    tray.on_save_replay(|| with(|m| { let fx = m.ctl.save_replay(); m.run(fx) }));
+    tray.on_save_replay(|| with(Model::save_replay));
+    tray.on_stop_replay(|| with(|m| { let fx = m.ctl.stop_replay(); m.run(fx) }));
     tray.on_quit(|| { let _ = slint::quit_event_loop(); });
     let hotkeys_thread = os::Hotkeys::start(
         |i| {
             post(move |m| {
                 let fx = match i {
+                    2 => return m.save_replay(),
                     0 => m.ctl.toggle_record(),
                     1 => m.ctl.toggle_pause(),
-                    3 => m.ctl.toggle_mic(),
-                    _ => m.ctl.save_replay(),
+                    _ => m.ctl.toggle_mic(),
                 };
                 m.run(fx);
             })
