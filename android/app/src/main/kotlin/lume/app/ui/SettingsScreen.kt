@@ -55,6 +55,8 @@ data class SettingsUi(
     val plan: VideoPlan? = null,
     val tile: TileState = TileState.CAN_ASK,
     val version: String = "",
+    /** O sistema sabe capturar um app só (Android 14+). */
+    val canPickApp: Boolean = true,
 )
 
 data class SettingsActions(
@@ -85,6 +87,15 @@ fun SettingsScreen(ui: SettingsUi, actions: SettingsActions) {
                 Field(stringResource(R.string.fps), stringResource(R.string.fps_hint)) {
                     Segmented(stringResource(R.string.fps), listOf(30, 60).map { it to it.toString() }, s.fps) { pick ->
                         change { it.copy(fps = pick) }
+                    }
+                }
+                if (ui.canPickApp) {
+                    Field(stringResource(R.string.source), stringResource(if (s.oneApp) R.string.source_app_hint else R.string.source_screen_hint)) {
+                        Segmented(
+                            stringResource(R.string.source),
+                            listOf(false to stringResource(R.string.source_screen), true to stringResource(R.string.source_app)),
+                            s.oneApp,
+                        ) { pick -> change { it.copy(oneApp = pick) } }
                     }
                 }
                 Field(

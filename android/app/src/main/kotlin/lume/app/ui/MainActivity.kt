@@ -193,6 +193,7 @@ private fun Preferences(onLicenses: () -> Unit) {
         SettingsUi(
             settings, state != RecorderState.Idle, device.megabytesPerMinute, advanced, device.encoders, device.plan, tile,
             remember { context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty() },
+            canPickApp = Build.VERSION.SDK_INT >= 34,
         ),
         SettingsActions(
             change = store::update,

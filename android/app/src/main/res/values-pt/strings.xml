@@ -121,6 +121,11 @@
     <string name="resolution_native">Igual à tela</string>
     <string name="fps">Quadros por segundo</string>
     <string name="fps_hint">30 gera arquivos menores e esquenta menos o aparelho</string>
+    <string name="source">O que gravar</string>
+    <string name="source_screen">Tela inteira</string>
+    <string name="source_app">Um app só</string>
+    <string name="source_screen_hint">O Android mais novo esconde o texto das suas notificações enquanto a tela inteira é capturada.</string>
+    <string name="source_app_hint">Escolha o jogo quando o Android perguntar. Suas notificações continuam com o texto e não entram no vídeo. Fora do jogo, a imagem não é gravada.</string>
     <string name="orientation">Orientação</string>
     <string name="orientation_auto">Automática</string>
     <string name="orientation_landscape">Deitado</string>

@@ -22,6 +22,11 @@ data class Settings(
     val fps: Int = 60,
     val quality: Quality = Quality.BALANCED,
     val orientation: Orientation = Orientation.AUTO,
+    /**
+     * Captura só o app que o usuário escolher (Android 14+). Com a tela inteira, o Android 15+ esconde o texto
+     * das notificações durante a sessão, e nenhum app comum pode desligar isso; com um app só, não esconde.
+     */
+    val oneApp: Boolean = false,
     /** Modo avançado. `null` é automático. */
     val codec: Codec? = null,
     /** Modo avançado. `null` calcula pela qualidade. */

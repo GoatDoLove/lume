@@ -122,6 +122,11 @@
     <string name="resolution_native">Same as the screen</string>
     <string name="fps">Frames per second</string>
     <string name="fps_hint">30 makes smaller files and warms the device less</string>
+    <string name="source">What to record</string>
+    <string name="source_screen">Whole screen</string>
+    <string name="source_app">One app</string>
+    <string name="source_screen_hint">Newer Android versions hide the text of your notifications while the whole screen is captured.</string>
+    <string name="source_app_hint">Pick the game when Android asks. Your notifications keep their text and stay out of the video. Outside the game, the picture is not recorded.</string>
     <string name="orientation">Orientation</string>
     <string name="orientation_auto">Automatic</string>
     <string name="orientation_landscape">Landscape</string>

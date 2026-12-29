@@ -134,9 +134,12 @@ class ConsentActivity : ComponentActivity() {
     private fun requestCapture() {
         step = Step.CAPTURE
         val manager = getSystemService(MediaProjectionManager::class.java)
-        // Tela inteira direto: em "um app só" o jogo sai da gravação ao trocar de janela, e é um toque a mais.
+        // Tela inteira direto, com um toque a menos; quem prefere um app só escolhe qual no diálogo do sistema.
         val ask = if (Build.VERSION.SDK_INT >= 34) {
-            manager.createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay())
+            manager.createScreenCaptureIntent(
+                if (store.settings.value.oneApp) MediaProjectionConfig.createConfigForUserChoice()
+                else MediaProjectionConfig.createConfigForDefaultDisplay(),
+            )
         } else {
             manager.createScreenCaptureIntent()
         }

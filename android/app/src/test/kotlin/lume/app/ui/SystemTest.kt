@@ -7,6 +7,7 @@ import android.app.Notification
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Intent
+import android.media.projection.MediaProjectionConfig
 import android.os.Looper
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
@@ -69,6 +70,19 @@ class SystemTest {
         assertTrue(activity.isFinishing)
         assertEquals(listOf(NoticeCode.START_DENIED), Recorder.notices.value.map { it.code })
         assertEquals(RecorderState.Idle, Recorder.state.value)
+    }
+
+    @Test fun `um app so deixa o usuario escolher o jogo`() {
+        fun asked(oneApp: Boolean): MediaProjectionConfig? {
+            prepare(audio = false)
+            store.update { it.copy(oneApp = oneApp) }
+            val activity = consent().get()
+            idle()
+            val intent = shadowOf(activity).nextStartedActivityForResult.intent
+            return intent.getParcelableExtra("android.media.projection.extra.EXTRA_MEDIA_PROJECTION_CONFIG", MediaProjectionConfig::class.java)
+        }
+        assertEquals(MediaProjectionConfig.createConfigForDefaultDisplay(), asked(oneApp = false))
+        assertEquals(MediaProjectionConfig.createConfigForUserChoice(), asked(oneApp = true))
     }
 
     @Test fun `audio negado segue para a captura`() {

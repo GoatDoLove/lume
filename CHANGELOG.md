@@ -32,4 +32,5 @@ Primeira versão, para Windows e Android.
 - Blocos das configurações rápidas, um para gravar e outro só para o replay; biblioteca com player, compartilhar e excluir.
 - H.264, HEVC e AV1 pelo encoder do aparelho; 30 ou 60 quadros por segundo.
 - Vídeo interrompido é recuperado ao abrir o app.
+- Capturar um app só, com as notificações legíveis: com a tela inteira, o Android 15+ esconde o texto delas.
 - Sem a permissão de internet.

@@ -40,6 +40,7 @@ class SettingsStore private constructor(context: Context) {
             .putInt("fps", next.fps)
             .putString("quality", next.quality.name)
             .putString("orientation", next.orientation.name)
+            .putBoolean("oneApp", next.oneApp)
             .putString("codec", next.codec?.name)
             .putInt("bitrateKbps", next.bitrateKbps ?: 0)
             .putBoolean("gameAudio", next.gameAudio)
@@ -57,6 +58,7 @@ class SettingsStore private constructor(context: Context) {
             fps = prefs.getInt("fps", d.fps),
             quality = enum("quality", d.quality),
             orientation = enum("orientation", d.orientation),
+            oneApp = prefs.getBoolean("oneApp", d.oneApp),
             codec = prefs.getString("codec", null)?.let { name -> Codec.entries.find { it.name == name } },
             bitrateKbps = prefs.getInt("bitrateKbps", 0).takeIf { it > 0 },
             gameAudio = prefs.getBoolean("gameAudio", d.gameAudio),

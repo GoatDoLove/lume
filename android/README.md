@@ -13,6 +13,7 @@ Grava a tela com o som do jogo (e o microfone, se você quiser), guarda os últi
 2. Toque no APK. O Android avisa que este app não pode instalar outros: toque em **Configurações**, ligue **Permitir desta fonte** e volte.
 3. Se o Play Protect disser que não conhece o app, toque em **Mais detalhes** e **Instalar assim mesmo**. O aviso aparece porque o app não veio da Play Store.
 4. Abra o Lume e toque em **Gravar**. O Android pede o microfone (é a permissão que também libera o som do jogo), as notificações e a captura de tela. Se ele perguntar entre um app e a tela inteira, escolha **tela inteira**.
+5. O Android 15 ou mais novo esconde o texto das notificações enquanto um app captura a tela inteira. Para continuar lendo as suas, use **Ajustes**, **O que gravar**, **Um app só** e escolha o jogo quando o Android perguntar.
 
 Uma versão nova instala por cima da antiga e mantém os ajustes. Para conferir o arquivo, compare o SHA-256 dele com o de `SHA256SUMS.txt`, na página da versão.
 
@@ -73,6 +74,8 @@ O resultado, os vídeos e, nas falhas, a foto da tela e os registros ficam em `e
 | Bloquear a tela; outro app tomar a captura | – | ✅ | ✅ | ❌ nunca |
 | App morto no meio e vídeo recuperado | – | ✅ | ✅ | ❌ nunca |
 | Bloco das configurações rápidas | – | ⚠️ passou em uma execução e falhou na seguinte: o vídeo saiu com 14,2 s, e o limite era 13,7 s | ✅ | ❌ nunca |
+| Bloco Lume Replay: ligar sem gravar, salvar, encerrar | regras e pedido, com sistema simulado | ❌ nunca | ❌ nunca | ❌ nunca |
+| Capturar um app só, com as notificações legíveis | só o pedido ao sistema | – | ❌ nunca | ❌ nunca |
 
 O emulador não tem encoder de vídeo em placa: lá o Lume usa o do processador, em até 720p a 30 quadros, e avisa. O jogo de teste desenha a 15 quadros por segundo no emulador, para sobrar processador; no celular, no ritmo da tela. O atraso de som medido nele inclui o do próprio emulador e não vale para celular.
 

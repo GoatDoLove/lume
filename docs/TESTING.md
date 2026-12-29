@@ -37,6 +37,8 @@ A CI não tem estes equipamentos. **Trate como não comprovado:**
 - Leitor de tela e telas com escala diferente de 100%.
 - Windows 10.
 
+O `Alt+F10` que liga só o replay passou no Wine, com o `lume.exe` cruzado para `x86_64-pc-windows-gnu`, a janela fechada, um programa em janela à frente e um gravador falso no lugar do `lume-rec.exe`: o primeiro toque abre a sessão nessa janela sem gravar, o segundo salva. Com o gravador de verdade no Windows, ainda não rodou: o cenário está em `scripts/smoke_app.py`.
+
 ## Primeiro teste em um PC de verdade
 
 1. Instale e abra **Ajustes → Este PC → Testar este PC**. Cada linha diz se o trabalho ficou na *placa de vídeo* ou no *processador*, e quanto sobra.
