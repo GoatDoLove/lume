@@ -34,8 +34,8 @@ if ($Testar) {
     Copy-Item $saida $teste
     $c = New-SelfSignedCertificate -Type Custom -Subject $editor -KeyUsage DigitalSignature -CertStoreLocation Cert:\CurrentUser\My `
         -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.3", "2.5.29.19={text}")
-    Export-Certificate $c "$pasta.cer" | Out-Null
-    Import-Certificate "$pasta.cer" -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
+    Export-Certificate -Cert $c -FilePath "$pasta.cer" | Out-Null
+    Import-Certificate -FilePath "$pasta.cer" -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
     Sdk signtool.exe sign /fd SHA256 /sha1 $c.Thumbprint $teste | Out-Null
     Add-AppxPackage $teste
     $p = Get-AppxPackage $nome
