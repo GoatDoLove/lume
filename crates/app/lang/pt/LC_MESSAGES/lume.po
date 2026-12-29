@@ -39,8 +39,8 @@ msgstr "Parou antes do primeiro quadro. Nada foi salvo."
 msgid "There is nothing in the replay yet."
 msgstr "Ainda não há nada no replay."
 
-msgid "Replay on. Press {} to save."
-msgstr "Replay ligado. Aperte {} para salvar."
+msgid "Replay on. The last moments are being kept."
+msgstr "Replay ligado. Os últimos momentos estão sendo guardados."
 
 msgid "The game sent no image. Switch it to borderless window and try again."
 msgstr "O jogo não enviou imagem. Mude para janela sem bordas e tente de novo."
@@ -78,8 +78,8 @@ msgstr "Iniciando…"
 msgid "Saving…"
 msgstr "Salvando…"
 
-msgid "Watching the game"
-msgstr "De olho no jogo"
+msgid "Replay on"
+msgstr "Replay ligado"
 
 msgid "Ready to record"
 msgstr "Pronto para gravar"
@@ -141,8 +141,8 @@ msgstr "Também fica em uma faixa própria, para editar"
 msgid "Instant replay"
 msgstr "Replay instantâneo"
 
-msgid "Keeps the last moments in memory. In the game, {} turns it on and then saves."
-msgstr "Guarda os últimos momentos na memória. No jogo, {} liga e depois salva."
+msgid "On the whole time, without recording. Save it with the button here or from the tray icon."
+msgstr "Fica ligado o tempo todo, sem gravar. Salve pelo botão aqui ou pelo ícone perto do relógio."
 
 msgid "Replay length"
 msgstr "Duração do replay"

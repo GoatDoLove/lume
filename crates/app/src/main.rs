@@ -90,7 +90,13 @@ impl Model {
     }
 
     pub fn save_replay(&mut self) {
-        let fx = self.ctl.save_replay(os::front_window());
+        let fx = self.ctl.save_replay();
+        self.run(fx);
+    }
+
+    pub fn toggle_record(&mut self) {
+        self.ctl.front = os::front_window();
+        let fx = self.ctl.toggle_record();
         self.run(fx);
     }
 
@@ -105,6 +111,10 @@ impl Model {
         // Só olha a janela da frente se alguém pediu para agir sozinho.
         let auto = self.ctl.cfg.auto_record || self.ctl.cfg.replay_secs > 0;
         let before = self.ctl.count;
+        if self.ctl.phase == control::Phase::Counting {
+            // Na contagem dá tempo de trocar de janela: vale a que está à frente quando ela acaba.
+            self.ctl.front = os::front_window();
+        }
         let fx = self.ctl.tick(if auto { os::fullscreen_game() } else { None });
         if !fx.is_empty() || self.ctl.count != before {
             self.run(fx);
@@ -337,7 +347,7 @@ fn main() -> Result<(), slint::PlatformError> {
     let tray = Tray::new()?;
     view::set_language(&cfg.lang);
     tray.on_open(|| with(|m| m.open_window()));
-    tray.on_toggle_record(|| with(|m| { let fx = m.ctl.toggle_record(); m.run(fx) }));
+    tray.on_toggle_record(|| with(Model::toggle_record));
     tray.on_toggle_pause(|| with(|m| { let fx = m.ctl.toggle_pause(); m.run(fx) }));
     tray.on_save_replay(|| with(Model::save_replay));
     tray.on_stop_replay(|| with(|m| { let fx = m.ctl.stop_replay(); m.run(fx) }));
@@ -347,7 +357,7 @@ fn main() -> Result<(), slint::PlatformError> {
             post(move |m| {
                 let fx = match i {
                     2 => return m.save_replay(),
-                    0 => m.ctl.toggle_record(),
+                    0 => return m.toggle_record(),
                     1 => m.ctl.toggle_pause(),
                     _ => m.ctl.toggle_mic(),
                 };

@@ -2644,7 +2644,7 @@ dependencies = [
 
 [[package]]
 name = "lume"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "lume-core",
  "lume-rec",
@@ -2657,7 +2657,7 @@ dependencies = [
 
 [[package]]
 name = "lume-core"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -2665,7 +2665,7 @@ dependencies = [
 
 [[package]]
 name = "lume-rec"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "anyhow",
  "lume-core",

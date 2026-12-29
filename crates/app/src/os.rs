@@ -89,7 +89,9 @@ mod win {
         shell(&path.to_string_lossy(), "");
     }
     pub fn reveal(path: &Path) {
-        shell("explorer.exe", &format!("/select,\"{}\"", path.display()));
+        // Caminho inteiro: pelo nome, o Windows aceitaria um "explorer.exe" plantado em outra pasta.
+        let explorer = known(&FOLDERID_Windows).join("explorer.exe");
+        shell(&explorer.to_string_lossy(), &format!("/select,\"{}\"", path.display()));
     }
 
     /// Diálogos do Windows em uma thread própria: na da interface, os atalhos parariam de responder.

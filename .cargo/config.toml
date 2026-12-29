@@ -1,0 +1,5 @@
+# Só a versão publicada, do Visual C++:
+# - crt-static: não depende do "Visual C++ Redistributable", que um Windows limpo não tem.
+# - control-flow-guard: o Windows encerra o programa se uma falha de memória desviar a execução.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static", "-C", "control-flow-guard"]

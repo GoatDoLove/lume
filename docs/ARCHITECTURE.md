@@ -91,6 +91,8 @@ O limite de espaço só mexe em arquivos com a marca do Lume no cabeçalho, nunc
 
 Guarda em RAM os pacotes já codificados, com limite de tempo e de bytes. Gravação e replay usam a mesma sessão do encoder, então ligar os dois não codifica duas vezes. Nada vai para o SSD até o usuário salvar.
 
+Com a chave ligada, o replay está sempre ligado: sem um jogo em tela cheia à vista, guarda a tela principal inteira, para a partida já começar guardada, em janela ou não. Quando um jogo em tela cheia fica 3 s à frente, a sessão reabre nele; quando ele fecha, volta para a tela. **Gravar** com a sessão na tela abre outra no jogo à frente, porque foi isso que o usuário escolheu gravar. Falhas seguidas esperam 30 s, 1 min, 2 min, até 16 min.
+
 ## App
 
 Slint com desenho por software: a janela não disputa a placa de vídeo com o jogo. Fechar a janela destrói a interface; ficam bandeja e atalhos. A janela de frente é consultada uma vez por segundo, e só se gravação automática ou replay estiverem ligados. Sem eles e sem gravação em curso, o temporizador é desligado e o app dorme até um clique ou atalho.
@@ -101,7 +103,7 @@ O pedido original citava Tauri. Foi trocado porque um WebView carrega um navegad
 
 ## Privacidade e segurança
 
-- Nenhuma conexão de rede, conta ou telemetria.
+- Nenhuma conexão de rede, conta ou telemetria. O que o app acessa está em [PRIVACY.md](../PRIVACY.md); as proteções, em [SECURITY.md](../SECURITY.md).
 - Instala só para o usuário atual, sem administrador e sem serviço em segundo plano.
 - Excluir na biblioteca manda para a Lixeira. Desinstalar mantém gravações e ajustes.
 - Atualização automática não existe ainda. Só deve entrar com binários assinados.

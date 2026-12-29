@@ -22,7 +22,7 @@ Trocar de perfil sozinho quando o jogo abre, região da tela, corte simples sem 
 Captura própria da AMD (AMF) e SDKs de cada fabricante, se a medição mostrar ganho.
 
 ## Celular
-O [Android](../android/README.md) está em 0.1, também sem prova em aparelhos reais. No iOS a gravação de outros apps tem regras próprias e exige Mac, conta de desenvolvedor (US$ 99 por ano) e aparelhos.
+O [Android](../android/README.md) também está sem prova em aparelhos reais. No iOS a gravação de outros apps tem regras próprias e exige Mac, conta de desenvolvedor (US$ 99 por ano) e aparelhos.
 
 ## Decidido não fazer
 Injeção em jogos, NvFBC, conta obrigatória, envio automático, transmissão ao vivo (o OBS já faz bem).

@@ -17,8 +17,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v5
-      - uses: Swatinem/rust-cache@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: Swatinem/rust-cache@2201cc584a476d1b508be977bbe4b7d1c7a52e9c # v2.9.3
         with:
           cache-on-failure: true
       - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg libfontconfig1-dev
@@ -30,18 +30,12 @@ jobs:
       PYTHONIOENCODING: utf-8
       TELA_NO_LOG: 1
     steps:
-      - uses: actions/checkout@v5
-      - uses: Swatinem/rust-cache@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: Swatinem/rust-cache@2201cc584a476d1b508be977bbe4b7d1c7a52e9c # v2.9.3
         with:
           cache-on-failure: true
       - run: cargo build --release -p lume-rec -p lume
-      - name: ffmpeg (só para conferir os arquivos; não vai no produto)
-        shell: bash
-        run: |
-          curl -sSLo f.zip https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip
-          7z e f.zip -off "*/bin/ffmpeg.exe" "*/bin/ffprobe.exe" -r > /dev/null
-          cygpath -w "$PWD/ff" >> $GITHUB_PATH
-          pip install -q pillow pycaw
+      # O pacote sai antes de qualquer ferramenta de teste entrar na máquina: nada baixado para testar o alcança.
       - name: Instalador
         id: pacote
         shell: bash
@@ -56,6 +50,18 @@ jobs:
           7z a "dist/Lume-$V-portatil.zip" ./target/release/lume.exe ./target/release/lume-rec.exe ./installer/LICENCAS.txt > /dev/null
           ls -l dist target/release/*.exe
           (cd dist && sha256sum * > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lume-windows
+          path: dist
+          retention-days: 30
+      - name: ffmpeg (só para conferir os arquivos; não vai no produto)
+        shell: bash
+        run: |
+          curl -sSLo f.zip https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip
+          7z e f.zip -off "*/bin/ffmpeg.exe" "*/bin/ffprobe.exe" -r > /dev/null
+          cygpath -w "$PWD/ff" >> $GITHUB_PATH
+          pip install -q pillow pycaw
       # Cada bateria roda mesmo que a anterior falhe, para ver tudo de uma vez.
       - name: Placa de som virtual (só para os testes)
         if: ${{ !cancelled() }}
@@ -86,12 +92,6 @@ jobs:
           if (Test-Path "$dir\lume.exe") { throw "não desinstalou" }
           if (!(Test-Path "$env:APPDATA\Lume\config.json")) { throw "apagou a configuração" }
           exit $code
-      - uses: actions/upload-artifact@v4
-        if: ${{ !cancelled() && steps.pacote.outcome == 'success' }}
-        with:
-          name: lume-windows
-          path: dist
-          retention-days: 30
       # A identidade vem da conta da Microsoft Store. Sem ela, o pacote serve só para este teste.
       - name: Pacote da Microsoft Store
         if: ${{ !cancelled() && steps.pacote.outcome == 'success' }}
@@ -104,14 +104,14 @@ jobs:
           scripts/msix.ps1 -Testar
           New-Item -ItemType Directory loja | Out-Null
           Move-Item dist/*.msix loja
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: lume-loja
           path: loja
           if-no-files-found: ignore
           retention-days: 30
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: telas

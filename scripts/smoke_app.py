@@ -117,6 +117,20 @@ check(len(windows()) == 1, "abrir de novo traz a janela de volta")
 for h in windows():
     ctypes.windll.user32.PostMessageW(ctypes.c_void_p(h), 0x10, 0, 0)
 
+print("== Replay ligado nos ajustes, sem jogo nenhum", flush=True)
+p.kill(); time.sleep(1)
+p = launch("--tray", replay_secs=15)
+check(until(lambda: "lume-rec" in procs()), "o replay ligou sozinho, sem gravar antes")
+time.sleep(5)
+report("replay da tela", 3)
+key(0x79)  # Alt+F10
+check(until(lambda: any("Replay" in x for x in files())), f"salvou a tela {files()}")
+p.kill()
+check(until(lambda: "lume-rec" not in procs()), "gravador saiu com o app")
+for x in files():
+    os.remove(x)
+p = launch("--tray")
+
 print("== Atalho global com um jogo em tela cheia", flush=True)
 game = subprocess.Popen([sys.executable, "-c", TARGET]); time.sleep(3)
 key(0x78)  # Alt+F9
@@ -152,8 +166,9 @@ time.sleep(3)
 key(0x79)  # Alt+F10
 check(until(lambda: any("Replay" in x for x in files())), "Alt+F10 salvou o replay")
 game.kill()
-check(until(lambda: "lume-rec" not in procs()), "gravador saiu quando o jogo fechou")
-report("depois do jogo")
+check(until(lambda: len(files()) == 3), f"a gravação fechou com o jogo {files()}")
+time.sleep(5)
+check("lume-rec" in procs(), "o replay voltou para a tela")
 
 print("== App morto no meio de uma gravação", flush=True)
 game = subprocess.Popen([sys.executable, "-c", TARGET])

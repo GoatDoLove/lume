@@ -1,9 +1,9 @@
 ; Instalador do Lume. Só para o usuário atual: não pede administrador.
-; makensis -DVERSION=0.1.0 -DBIN=..\target\release installer\lume.nsi
+; makensis -DVERSION=1.0.0 -DBIN=..\target\release installer\lume.nsi
 Unicode true
 !include MUI2.nsh
 !ifndef VERSION
-  !define VERSION 0.1.0
+  !define VERSION 1.0.0
 !endif
 !ifndef BIN
   !define BIN ..\target\release
@@ -39,7 +39,8 @@ FunctionEnd
 ; gravando e sai sozinho. Só depois disso o arquivo dele pode ser trocado.
 !macro Fechar un
 Function ${un}Fechar
-  nsExec::Exec 'taskkill /F /IM lume.exe'
+  ; Caminho inteiro: o instalador roda da pasta Downloads, e ali um taskkill.exe plantado seria executado.
+  nsExec::Exec '"$SYSDIR\taskkill.exe" /F /IM lume.exe'
   Pop $0
   StrCpy $1 0
   espera:

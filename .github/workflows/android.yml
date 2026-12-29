@@ -34,13 +34,13 @@ jobs:
       run:
         working-directory: android
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # O Robolectric precisa do Java 21 para simular o Android 16.
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: 21
-      - uses: actions/cache/restore@v6
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: gradle
         with:
           path: |
@@ -49,28 +49,32 @@ jobs:
             ~/.m2/repository/org/robolectric
           key: gradle-android-${{ hashFiles('android/**/*.kts', 'android/gradle/**') }}
           restore-keys: gradle-android-
-      - name: Chave de publicação
-        if: ${{ inputs.publicar }}
-        env:
-          CHAVE: ${{ secrets.CHAVE_ANDROID }}
-          SENHA: ${{ secrets.CHAVE_ANDROID_SENHA }}
-        run: |
-          [ -n "$CHAVE" ] && [ -n "$SENHA" ] || { echo "::error::faltam os segredos CHAVE_ANDROID e CHAVE_ANDROID_SENHA"; exit 1; }
-          base64 -d <<< "$CHAVE" > "$RUNNER_TEMP/lume.p12"
-          echo "LUME_CHAVE=$RUNNER_TEMP/lume.p12" >> "$GITHUB_ENV"
-          echo "LUME_CHAVE_SENHA=$SENHA" >> "$GITHUB_ENV"
+      # A chave existe só durante este passo. O APK de publicação nunca sai com a chave pública de teste.
       - name: Compila o APK de verdade (minificado) e o jogo de teste
-        run: ./gradlew --console=plain :app:assembleRelease :probe:assembleDebug
+        env:
+          CHAVE: ${{ inputs.publicar && secrets.CHAVE_ANDROID || '' }}
+          SENHA: ${{ inputs.publicar && secrets.CHAVE_ANDROID_SENHA || '' }}
+          PUBLICAR: ${{ inputs.publicar }}
+        run: |
+          if [ "$PUBLICAR" = true ]; then
+            [ -n "$CHAVE" ] && [ -n "$SENHA" ] || { echo "::error::faltam os segredos CHAVE_ANDROID e CHAVE_ANDROID_SENHA"; exit 1; }
+            export LUME_CHAVE="$RUNNER_TEMP/lume.p12" LUME_CHAVE_SENHA="$SENHA"
+            trap 'rm -f "$LUME_CHAVE"' EXIT
+            base64 -d <<< "$CHAVE" > "$LUME_CHAVE"
+            # O cache de configuração guardaria a senha no disco.
+            set -- --no-configuration-cache --no-daemon
+          fi
+          ./gradlew --console=plain "$@" :app:assembleRelease :probe:assembleDebug
       - name: Confere o APK final e prepara o download
         id: pacote
         run: python3 e2e/apk.py app/build/outputs/apk/release/app-release.apk dist
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: lume-android
           path: android/dist
           if-no-files-found: error
           retention-days: 30
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: jogo-de-teste
           path: android/probe/build/outputs/apk/debug/probe-debug.apk
@@ -88,7 +92,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: python3 -m unittest discover -s e2e
       # Guarda também quando um teste falha: compilar de novo do zero é o que mais gasta minutos.
-      - uses: actions/cache/save@v6
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: ${{ !cancelled() && steps.pacote.outcome == 'success' && steps.gradle.outputs.cache-hit != 'true' }}
         with:
           path: |
@@ -96,14 +100,14 @@ jobs:
             ~/.gradle/wrapper
             ~/.m2/repository/org/robolectric
           key: ${{ steps.gradle.outputs.cache-primary-key }}
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: telas-android
           path: android/app/build/telas/*.png
           if-no-files-found: ignore
           retention-days: 7
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ failure() }}
         with:
           name: relatorios-android
@@ -129,14 +133,14 @@ jobs:
       EMULATOR_LOG: ${{ github.workspace }}/saida/emulador.log
       PYTHONIOENCODING: utf-8
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           sparse-checkout: android/e2e
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: lume-android
           path: apks
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: jogo-de-teste
           path: apks
@@ -156,7 +160,7 @@ jobs:
       - name: Emulador e imagem
         timeout-minutes: 10
         run: android/e2e/emulator.sh install ${{ matrix.api }}
-      - uses: actions/cache/restore@v6
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: avd
         with:
           path: ~/.android/avd
@@ -165,7 +169,7 @@ jobs:
         if: ${{ steps.avd.outputs.cache-hit != 'true' }}
         timeout-minutes: 12
         run: android/e2e/emulator.sh prepare ${{ matrix.api }}
-      - uses: actions/cache/save@v6
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: ${{ steps.avd.outputs.cache-hit != 'true' }}
         with:
           path: ~/.android/avd
@@ -180,7 +184,7 @@ jobs:
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           python3 -u android/e2e/e2e.py --app apks/Lume-*.apk --probe apks/probe-debug.apk --saida saida --so "$CENARIOS"
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ always() }}
         with:
           name: e2e-android-${{ matrix.api }}

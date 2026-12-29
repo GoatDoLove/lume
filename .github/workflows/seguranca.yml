@@ -1,0 +1,20 @@
+# Falha publicada em uma biblioteca que o Lume usa: descobre em até uma semana, mesmo sem mudança no código.
+name: Segurança
+on:
+  schedule:
+    - cron: "23 5 * * 1"
+  push:
+    branches: [main]
+    paths: ["Cargo.lock", ".github/workflows/seguranca.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bibliotecas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: cargo install cargo-audit --locked
+      # O zbus só entra no Linux, onde o app não é publicado.
+      - run: cargo audit --ignore RUSTSEC-2026-0724

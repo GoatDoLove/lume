@@ -25,7 +25,7 @@ component Notice inherits Rectangle {
         if c == "finish_failed" { return @tr("The file was not closed properly, but it should still play."); }
         if c == "empty_recording" { return @tr("Stopped before the first frame. Nothing was saved."); }
         if c == "replay_off" || c == "replay_empty" { return @tr("There is nothing in the replay yet."); }
-        if c == "replay_on" { return @tr("Replay on. Press {} to save.", App.cfg.hotkey-replay); }
+        if c == "replay_on" { return @tr("Replay on. The last moments are being kept."); }
         if c == "replay_stopped" { return @tr("Replay turned off"); }
         if c == "no_frames" { return @tr("The game sent no image. Switch it to borderless window and try again."); }
         if c == "hotkey_busy" { return @tr("Another program already uses this shortcut:"); }
@@ -140,7 +140,7 @@ component Scene inherits Rectangle {
                 color: Theme.ink;
                 font-size: root.live || App.phase == Phase.counting ? 42px : 24px;
                 font-weight: 600;
-                text: root.live ? App.clock : App.phase == Phase.counting ? App.count : App.phase == Phase.starting ? @tr("Starting…") : App.phase == Phase.saving ? @tr("Saving…") : App.watching ? @tr("Watching the game") : @tr("Ready to record");
+                text: root.live ? App.clock : App.phase == Phase.counting ? App.count : App.phase == Phase.starting ? @tr("Starting…") : App.phase == Phase.saving ? @tr("Saving…") : App.watching ? @tr("Replay on") : @tr("Ready to record");
             }
         }
         HorizontalLayout {
@@ -167,7 +167,7 @@ component Scene inherits Rectangle {
             font-size: 14px;
             overflow: elide;
             text: root.live ? App.size-now + (App.dropped > 0 ? "  ·  " + @tr("{} lost frames", App.dropped) : "")
-                : @tr("or press {} inside the game", App.cfg.hotkey-record);
+                : App.cfg.hotkey-record == "" ? "" : @tr("or press {} inside the game", App.cfg.hotkey-record);
         }
     }
     if root.active: Rectangle {
@@ -234,7 +234,7 @@ component Quick inherits ScrollView {
         Row {
             control: 46px;
             title: @tr("Instant replay");
-            hint: @tr("Keeps the last moments in memory. In the game, {} turns it on and then saves.", App.cfg.hotkey-replay);
+            hint: @tr("On the whole time, without recording. Save it with the button here or from the tray icon.");
             Toggle { label: @tr("Instant replay"); on: App.cfg.replay; clicked => { App.cfg.replay = !App.cfg.replay; App.edited(); } }
         }
         if App.cfg.replay: Pick { name: @tr("Replay length"); options: App.lengths; current: App.cfg.replay-len; picked(i) => { App.cfg.replay-len = i; App.edited(); } }

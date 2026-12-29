@@ -1,6 +1,6 @@
 # Mudanças
 
-## 0.1.0 (não publicada)
+## 1.0.0 (não publicada)
 
 Primeira versão, para Windows e Android.
 
@@ -14,7 +14,7 @@ Primeira versão, para Windows e Android.
 - Dividir em partes, modelo de nome, pasta por jogo, limite de espaço, contagem regressiva, perfis, cor de destaque.
 - Painel ao vivo com CPU, memória e taxa do próprio gravador.
 - Som do PC ou só do jogo, microfone, faixas separadas.
-- Replay instantâneo de 15 s a 20 min na memória. `Alt+F10` ou a bandeja ligam só o replay, sem gravar e sem abrir a janela.
+- Replay instantâneo de 15 s a 20 min na memória. Ligado, fica sempre ligado, sem gravar antes: guarda a tela até aparecer um jogo em tela cheia, e então só o jogo.
 - Pausar no mesmo arquivo; parar e salvar quando o disco está acabando.
 - MP4 que continua legível se o gravador cair.
 - Atalhos globais, gravação automática, avisos sonoros, bandeja, biblioteca.
@@ -26,6 +26,8 @@ Primeira versão, para Windows e Android.
 - Encoder da placa que falha no primeiro quadro dá lugar ao do processador, com aviso.
 - Sem redução de tamanho, a passada de GPU lê um ponto por pixel em vez de quatro.
 
+- Não precisa do Visual C++ Redistributable. Carrega as DLLs do Windows só da pasta do Windows e usa Control Flow Guard.
+
 ### Android
 - Grava a tela com o som do jogo e o microfone; pausar, parar e salvar pela notificação.
 - Replay de 15 a 60 s, com ou sem gravação junto.
@@ -34,3 +36,9 @@ Primeira versão, para Windows e Android.
 - Vídeo interrompido é recuperado ao abrir o app.
 - Capturar um app só, com as notificações legíveis: com a tela inteira, o Android 15+ esconde o texto delas.
 - Sem a permissão de internet.
+
+### Segurança
+
+- [PRIVACY.md](PRIVACY.md) diz o que o Lume acessa e quando; [SECURITY.md](SECURITY.md), como conferir o arquivo baixado.
+- Cada arquivo publicado sai com a prova de origem do GitHub.
+- As bibliotecas são comparadas toda semana com a lista pública de falhas conhecidas.

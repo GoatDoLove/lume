@@ -1,4 +1,4 @@
-# Uma tag v0.1.0 compila, testa e publica as duas versões. Se algum teste falhar, nada é publicado.
+# Uma tag v1.0.0 compila, testa e publica as duas versões. Se algum teste falhar, nada é publicado.
 name: Publicar
 on:
   push:
@@ -21,26 +21,36 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     env:
       GH_TOKEN: ${{ github.token }}
       TAG: ${{ github.ref_name }}
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/download-artifact@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: lume-windows
           path: baixados
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: lume-android
           path: baixados
       # Nomes sem a versão: o link "latest" do site vale para sempre.
-      - run: |
+      - name: Junta os arquivos
+        run: |
           V=${TAG#v}
           mkdir pronto
           mv "baixados/Lume-$V-instalador.exe" pronto/Lume-instalador.exe
           mv "baixados/Lume-$V-portatil.zip" pronto/Lume-portatil.zip
           mv "baixados/Lume-$V.apk" pronto/Lume.apk
           (cd pronto && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
+      # Prova pública de que cada arquivo saiu deste código e deste fluxo: gh attestation verify <arquivo> -R goatdolove/lume
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: pronto/*
+      - name: Publica
+        run: |
+          V=${TAG#v}
           awk -v v="## $V" 'index($0, v) == 1 {on = 1; next} /^## / {on = 0} on' CHANGELOG.md > notas.md
           gh release create "$TAG" pronto/* --title "Lume $V" --notes-file notas.md

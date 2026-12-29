@@ -124,13 +124,13 @@ class ScreenshotTest {
     private fun settings(name: String, ui: SettingsUi, vararg shapes: Shape = arrayOf(Shape.PHONE, Shape.LAND, Shape.LONG, Shape.TABLET)) =
         shot(name, *shapes) { Shell(Tab.SETTINGS, {}) { SettingsScreen(ui, SettingsActions()) } }
 
-    @Test fun ajustes() = settings("ajustes", SettingsUi(megabytesPerMinute = 75, version = "0.1.0"))
+    @Test fun ajustes() = settings("ajustes", SettingsUi(megabytesPerMinute = 75, version = "1.0.0"))
     @Test fun `ajustes avancado`() = settings(
         "ajustes-avancado",
         SettingsUi(
             Settings(mic = true, micVolume = 130, replay = true, codec = Codec.HEVC, bitrateKbps = 12_000), inSession = true, megabytesPerMinute = 90,
             advanced = true, encoders = encoders, plan = VideoPlan("c2.qti.hevc.encoder", Codec.HEVC, 1920, 864, 60, 12_000_000, true, true, false),
-            tile = TileState.ADDED, version = "0.1.0",
+            tile = TileState.ADDED, version = "1.0.0",
         ),
     )
     @Test fun `ajustes com letra grande`() {

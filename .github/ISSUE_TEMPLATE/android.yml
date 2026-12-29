@@ -24,7 +24,7 @@ body:
     attributes: { label: Jogo ou app }
   - type: input
     id: versao
-    attributes: { label: Versão do Lume, placeholder: "0.1.0" }
+    attributes: { label: Versão do Lume, placeholder: "1.0.0" }
   - type: textarea
     id: fotos
     attributes: { label: Foto da tela, description: "Arraste a imagem para cá." }

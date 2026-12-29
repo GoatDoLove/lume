@@ -43,7 +43,7 @@ O `Alt+F10` que liga só o replay passou no Wine, com o `lume.exe` cruzado para 
 
 1. Instale e abra **Ajustes → Este PC → Testar este PC**. Cada linha diz se o trabalho ficou na *placa de vídeo* ou no *processador*, e quanto sobra.
 2. Abra um jogo, `Alt+F9`, jogue 2 minutos, `Alt+F9`. O vídeo abre, está fluido, com som no lugar?
-3. Com a janela do Lume fechada e sem gravar nada: no jogo, `Alt+F10` liga o replay (som curto e ícone da bandeja muda), jogue, `Alt+F10` de novo salva. Repita em janela e em tela cheia. Pela bandeja: "Ligar só o replay", "Salvar replay", "Desligar replay".
+3. Ligue **Replay instantâneo** na janela, sem gravar nada: em um segundo aparece "Replay ligado". Jogue, salve pelo botão ou pelo ícone perto do relógio. Repita com o jogo em janela e em tela cheia. Feche e abra o Lume: o replay volta sozinho.
 4. Repita com o jogo em tela cheia e em janela sem bordas.
 5. Grave 1 hora. O som ainda está sincronizado no final?
 6. Meça como em [PERFORMANCE.md](PERFORMANCE.md).
