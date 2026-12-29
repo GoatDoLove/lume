@@ -37,7 +37,7 @@ A CI não tem estes equipamentos. **Trate como não comprovado:**
 - Leitor de tela e telas com escala diferente de 100%.
 - Windows 10.
 
-O `Alt+F10` que liga só o replay passou no Wine, com o `lume.exe` cruzado para `x86_64-pc-windows-gnu`, a janela fechada, um programa em janela à frente e um gravador falso no lugar do `lume-rec.exe`: o primeiro toque abre a sessão nessa janela sem gravar, o segundo salva. Com o gravador de verdade no Windows, ainda não rodou: o cenário está em `scripts/smoke_app.py`.
+Em 29/12/2026, na versão 1.0.0, tudo acima passou no Windows Server 2025, inclusive: o replay liga sozinho com a chave ligada e nenhum jogo aberto, salva a tela, passa para o jogo em tela cheia e volta quando ele fecha; e o pacote da Microsoft Store instala e abre. Os cliques na chave e nos botões da janela só foram feitos no Wine, com um gravador falso.
 
 ## Primeiro teste em um PC de verdade
 

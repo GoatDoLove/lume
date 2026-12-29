@@ -61,7 +61,7 @@ O resultado, os vídeos e, nas falhas, a foto da tela e os registros ficam em `e
 
 ## O que foi testado, e onde
 
-✅ = passou em 22/12/2026. A última correção, que dá mais tempo aos quadros finais em aparelho lento, só tem teste de unidade; os emuladores ainda não rodaram com ela.
+✅ = passou em 29/12/2026, na versão 1.0.0.
 
 | O quê | Computador | Emulador Android 10 | Emulador Android 16 | Celular real |
 |---|---|---|---|---|
@@ -73,8 +73,8 @@ O resultado, os vídeos e, nas falhas, a foto da tela e os registros ficam em `e
 | Girar a tela | – | ✅ | ✅ | ❌ nunca |
 | Bloquear a tela; outro app tomar a captura | – | ✅ | ✅ | ❌ nunca |
 | App morto no meio e vídeo recuperado | – | ✅ | ✅ | ❌ nunca |
-| Bloco das configurações rápidas | – | ⚠️ passou em uma execução e falhou na seguinte: o vídeo saiu com 14,2 s, e o limite era 13,7 s | ✅ | ❌ nunca |
-| Bloco Lume Replay: ligar sem gravar, salvar, encerrar | regras e pedido, com sistema simulado | ❌ nunca | ❌ nunca | ❌ nunca |
+| Bloco das configurações rápidas | – | ✅ | ✅ | ❌ nunca |
+| Bloco Lume Replay: ligar sem gravar, salvar, encerrar | ✅ | ✅ | ✅ | ❌ nunca |
 | Capturar um app só, com as notificações legíveis | só o pedido ao sistema | – | ❌ nunca | ❌ nunca |
 
 O emulador não tem encoder de vídeo em placa: lá o Lume usa o do processador, em até 720p a 30 quadros, e avisa. O jogo de teste desenha a 15 quadros por segundo no emulador, para sobrar processador; no celular, no ritmo da tela. O atraso de som medido nele inclui o do próprio emulador e não vale para celular.
